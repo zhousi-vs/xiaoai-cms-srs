@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Dropdown, Layout, Modal } from "antd";
+import { Button, Dropdown, Layout } from "antd";
 import { App } from "antd";
 import {
   AppstoreOutlined,
@@ -55,7 +55,7 @@ const GROUPS: { title: string; items: { key: string; label: string; perm: Perm; 
 
 export function AdminLayout() {
   const { session, logout, allowed } = useAuth();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [narrow, setNarrow] = useState(false);
@@ -148,7 +148,7 @@ export function AdminLayout() {
                     input.click();
                   }
                   if (key === "reset") {
-                    Modal.confirm({
+                    modal.confirm({
                       title: "重置演示数据？",
                       content: "本机的内容、素材和日志会清掉，并恢复初始示例。",
                       okText: "重置",
