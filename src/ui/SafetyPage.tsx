@@ -29,7 +29,7 @@ export function SafetyPage() {
             { title: "启用", dataIndex: "enabled", render: (v: boolean) => v ? "是" : "否" },
             { title: "操作", render: (_v, row) => <a onClick={async () => { if (!session) return; await deleteWord(actorOf(session), row.id); }}>删除</a> },
           ]} />
-          {open && <Form form={form} layout="inline" style={{ marginTop: 12 }} onFinish={async (values) => {
+          {open && <Form form={form} layout="inline" style={{ marginTop: 12, rowGap: 8 }} onFinish={async (values) => {
             if (!session) return;
             const result = await saveWord(actorOf(session), { id: "", ...values });
             message[result.ok ? "success" : "error"](result.ok ? "已保存" : result.message);
@@ -58,7 +58,7 @@ function KeywordTable() {
   if (!data.data) return null;
   return (
     <div>
-      <Space style={{ marginBottom: 12 }}>
+      <Space wrap style={{ marginBottom: 12 }}>
         <Input value={word} placeholder="新词，同一渠道不重复" onChange={(e) => setWord(e.target.value)} />
         <Button onClick={async () => {
           if (!session) return;

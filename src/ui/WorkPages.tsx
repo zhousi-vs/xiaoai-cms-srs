@@ -89,12 +89,12 @@ export function WorkList({ kind }: { kind: WorkKind }) {
             <div>
               <h3>{title}</h3>
               <p>{authorName(row.authorId)} · {categoryPath(cats, row.draft.categoryId) || "未分类"} · {formatTime(row.publishedAt || row.updatedAt)}</p>
-              <Space size={4} style={{ marginTop: 6 }}>
+              <div className="tag-row">
                 <StatusTag value={row.reviewStatus} />
                 <StatusTag value={row.publishStatus} />
                 {kind === "article" && row.wechatStatus && <StatusTag value={row.wechatStatus} />}
                 {kind === "video" && <StatusTag value={row.draft.videoStatus} />}
-              </Space>
+              </div>
             </div>
             <div className="row-actions">
               <Link to={`${BASE[kind]}/edit/${row.id}`}>编辑</Link>
@@ -211,7 +211,7 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
       <Form layout="vertical" disabled={readOnly} className="editor-grid">
         <div className="editor-main">
         <Form.Item label="标题" required extra="去首尾空白后不能为空，最多 160 字" className="title-item">
-          <Input value={draft.title} maxLength={160} placeholder="请输入标题" bordered={false} onChange={(e) => patch({ title: e.target.value })} />
+          <Input.TextArea value={draft.title} maxLength={160} autoSize={{ minRows: 1, maxRows: 4 }} placeholder="请输入标题" bordered={false} onChange={(e) => patch({ title: e.target.value })} />
         </Form.Item>
         {kind !== "video" && (
           <Form.Item label="正文" required={kind === "article"} extra={kind === "note" ? "可以空，但不能代替图集" : "至少一段有效内容"}>
@@ -220,7 +220,7 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
         )}
         {kind === "video" && (
           <Form.Item label="主视频" required extra="处理中的视频不能送审">
-            <Space>
+            <Space wrap>
               <span>{materials.find((m) => m.id === draft.videoId)?.title || "未选择"}</span>
               <StatusTag value={draft.videoStatus} />
               <span>{draft.duration}</span>
@@ -250,7 +250,7 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
               {draft.galleryIds.map((gid, index) => {
                 const item = materials.find((m) => m.id === gid);
                 return (
-                  <Space key={gid}>
+                  <Space key={gid} wrap>
                     {item && <img src={item.dataUrl} alt="" width={48} height={48} style={{ objectFit: "cover" }} />}
                     <span>{item?.title}</span>
                     <Button size="small" disabled={index === 0} onClick={() => {
@@ -289,9 +289,9 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
         <Form.Item label="挂载">
           <Space direction="vertical" style={{ width: "100%" }}>
             {draft.mounts.map((mount) => (
-              <Space key={mount.id} wrap>
-                <Select style={{ width: 140 }} value={mount.type} options={["门店 POI", "商品", "合集", "工具"].map((v) => ({ value: v, label: v }))} onChange={(type) => patch({ mounts: draft.mounts.map((item) => item.id === mount.id ? { ...item, type } : item) })} />
-                <Input style={{ width: 240 }} value={mount.target} placeholder="目标名称" onChange={(e) => patch({ mounts: draft.mounts.map((item) => item.id === mount.id ? { ...item, target: e.target.value } : item) })} />
+              <Space key={mount.id} direction="vertical" style={{ width: "100%" }}>
+                <Select style={{ width: "100%" }} value={mount.type} options={["门店 POI", "商品", "合集", "工具"].map((v) => ({ value: v, label: v }))} onChange={(type) => patch({ mounts: draft.mounts.map((item) => item.id === mount.id ? { ...item, type } : item) })} />
+                <Input value={mount.target} placeholder="目标名称" onChange={(e) => patch({ mounts: draft.mounts.map((item) => item.id === mount.id ? { ...item, target: e.target.value } : item) })} />
                 <Button onClick={() => patch({ mounts: draft.mounts.filter((item) => item.id !== mount.id) })}>移除</Button>
               </Space>
             ))}

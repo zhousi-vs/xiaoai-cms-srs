@@ -137,15 +137,15 @@ function Notes() {
   const rows = publicWorks(data.data.works).filter((w) => w.kind === "note" && (!tag || w.published?.tagIds.includes(tag)));
   return (
     <div>
-      <div style={{ display: "flex", gap: 8, overflow: "auto", padding: 12 }}>
+      <div className="mp-chips">
         <Button size="small" type={tag ? "default" : "primary"} onClick={() => setTag("")}>全部</Button>
         {tags.map((t) => <Button key={t.id} size="small" type={tag === t.id ? "primary" : "default"} onClick={() => setTag(t.id)}>{t.name}</Button>)}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, padding: 12 }}>
+      <div className="note-grid">
         {rows.map((w) => (
-          <Link key={w.id} to={`/mini/detail/${w.id}`} style={{ background: "#fff", borderRadius: 12, overflow: "hidden", color: "inherit", textDecoration: "none" }}>
-            <img src={coverOf(data.data!.materials, w.published?.coverId || "")} alt="" style={{ width: "100%", height: 110, objectFit: "cover" }} />
-            <div style={{ padding: 8 }}><b>{w.published?.title}</b></div>
+          <Link key={w.id} to={`/mini/detail/${w.id}`}>
+            <img src={coverOf(data.data!.materials, w.published?.coverId || "")} alt="" />
+            <b>{w.published?.title}</b>
           </Link>
         ))}
       </div>

@@ -87,7 +87,7 @@ export function AuthorPage() {
 function AuthorModal({ form, onClose, onOk }: { form: ReturnType<typeof Form.useForm>[0]; onClose: () => void; onOk: () => void }) {
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.35)", display: "grid", placeItems: "center", zIndex: 20 }} onClick={onClose}>
-      <div style={{ background: "#fff", padding: 20, width: 440, borderRadius: 12 }} onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <h3>企业作者</h3>
         <Form form={form} layout="vertical">
           <Form.Item name="id" hidden><Input /></Form.Item>
@@ -112,7 +112,7 @@ function AuthorModal({ form, onClose, onOk }: { form: ReturnType<typeof Form.use
 function SourceModal({ form, onClose, onOk }: { form: ReturnType<typeof Form.useForm>[0]; onClose: () => void; onOk: () => void }) {
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.35)", display: "grid", placeItems: "center", zIndex: 20 }} onClick={onClose}>
-      <div style={{ background: "#fff", padding: 20, width: 440, borderRadius: 12 }} onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <h3>来源账号</h3>
         <Form form={form} layout="vertical">
           <Form.Item name="id" hidden><Input /></Form.Item>

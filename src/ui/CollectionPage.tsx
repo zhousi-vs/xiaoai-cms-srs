@@ -67,7 +67,7 @@ function CollectionEditor({ value, onBack, pack }: { value: Collection; onBack: 
       </Form>
       {form.id && <div style={{ marginTop: 24 }}>
         <h3>资格名单</h3>
-        <Space style={{ marginBottom: 8 }}>
+        <Space wrap style={{ marginBottom: 8, width: "100%" }}>
           <Select style={{ width: 220 }} placeholder="选择会员" id="member-pick" options={MEMBERS.map((m) => ({ value: m.phone, label: `${m.name} ${m.phone}` }))} onChange={(phone) => { (document.getElementById("member-pick") as HTMLElement).dataset.phone = phone; }} />
           <Button onClick={async () => {
             if (!session) return;
