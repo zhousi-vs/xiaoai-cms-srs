@@ -12,9 +12,15 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       locale={zhCN}
       theme={{
         token: {
-          colorPrimary: "#0c7d64",
-          borderRadius: 8,
+          colorPrimary: "#e24b3b",
+          colorLink: "#e24b3b",
+          borderRadius: 10,
+          colorBgLayout: "#f5f6f8",
           fontFamily: '"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif',
+        },
+        components: {
+          Button: { primaryShadow: "none", controlHeight: 36 },
+          Table: { headerBg: "#fafafa" },
         },
       }}
     >

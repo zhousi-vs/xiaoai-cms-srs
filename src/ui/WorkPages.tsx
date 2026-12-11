@@ -1,4 +1,4 @@
-import { App, Button, Form, Input, Modal, Select, Space, Table, Upload } from "antd";
+import { App, Button, Form, Input, Modal, Select, Space, Upload } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { actorOf, useAuth } from "../auth";
@@ -17,8 +17,8 @@ import {
   selectableAuthors,
 } from "../domain/api";
 import { useDb } from "../domain/useDb";
-import { formatTime } from "../domain/text";
-import type { Material, Snapshot, Work, WorkKind } from "../domain/types";
+import { formatTime, sanitizeHtml, stripHtml } from "../domain/text";
+import type { Material, Snapshot, WorkKind } from "../domain/types";
 import { LoadError, Loading } from "./Guard";
 import { RichEditor } from "./RichEditor";
 import { StatusTag, explain } from "./widgets";
@@ -34,87 +34,107 @@ export function WorkList({ kind }: { kind: WorkKind }) {
   const { message, modal } = App.useApp();
   const { session, allowed } = useAuth();
   const data = useDb(async () => {
-    const [works, authors, cats] = await Promise.all([listWorks(), listAuthors(), listCategories()]);
-    return { works: works.filter((item) => item.kind === kind), authors, cats };
+    const [works, authors, cats, materials] = await Promise.all([listWorks(), listAuthors(), listCategories(), listMaterials()]);
+    return { works: works.filter((item) => item.kind === kind), authors, cats, materials };
   }, [kind]);
-  const [filters, setFilters] = useState({ title: "", author: "", review: "", publish: "" });
-  const [pageSize, setPageSize] = useState(20);
+  const [filters, setFilters] = useState({ title: "", author: "" });
+  const [tab, setTab] = useState("all");
+  const [page, setPage] = useState(1);
   if (data.loading) return <Loading />;
   if (data.error || !data.data) return <LoadError text={data.error} onRetry={data.reload} />;
-  const { works, authors, cats } = data.data;
+  const { works, authors, cats, materials } = data.data;
   const authorName = (id: string) => authors.find((item) => item.id === id)?.name || "—";
   const rows = works.filter((item) => {
     const title = item.draft.title || item.candidate?.title || item.published?.title || "";
     if (filters.title && !title.includes(filters.title.trim())) return false;
     if (filters.author && !authorName(item.authorId).includes(filters.author.trim())) return false;
-    if (filters.review && item.reviewStatus !== filters.review) return false;
-    if (filters.publish && item.publishStatus !== filters.publish) return false;
+    if (tab === "draft" && !(item.reviewStatus === "未送审" && item.publishStatus === "未公开")) return false;
+    if (tab === "review" && item.reviewStatus !== "待审") return false;
+    if (tab === "live" && item.publishStatus !== "已公开") return false;
+    if (tab === "back" && item.reviewStatus !== "已退回") return false;
+    if (tab === "off" && item.publishStatus !== "已撤下") return false;
     return true;
   });
+  const pageSize = 20;
+  const view = rows.slice((page - 1) * pageSize, page * pageSize);
+  const tabs = [
+    ["all", "全部"],
+    ["draft", "草稿"],
+    ["review", "审核中"],
+    ["live", "已发布"],
+    ["back", "已退回"],
+    ["off", "已撤下"],
+  ] as const;
   return (
     <div>
-      <Space style={{ width: "100%", justifyContent: "space-between", marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>{KIND_LABEL[kind]}管理</h2>
+      <div className="page-head">
+        <h2>{KIND_LABEL[kind]}</h2>
         {allowed("content.edit") && <Link to={`${BASE[kind]}/edit/new`}><Button type="primary">新建{KIND_LABEL[kind]}</Button></Link>}
-      </Space>
+      </div>
+      <div className="tabs">
+        {tabs.map(([key, label]) => <button key={key} className={`tab ${tab === key ? "active" : ""}`} onClick={() => { setTab(key); setPage(1); }}>{label}</button>)}
+      </div>
       <Space wrap style={{ marginBottom: 12 }}>
-        <Input placeholder="标题" value={filters.title} onChange={(e) => setFilters({ ...filters, title: e.target.value })} allowClear />
+        <Input placeholder="搜索标题" value={filters.title} onChange={(e) => setFilters({ ...filters, title: e.target.value })} allowClear />
         <Input placeholder="作者" value={filters.author} onChange={(e) => setFilters({ ...filters, author: e.target.value })} allowClear />
-        <Select placeholder="审核状态" allowClear style={{ width: 140 }} value={filters.review || undefined} onChange={(v) => setFilters({ ...filters, review: v || "" })} options={["未送审", "待审", "已通过", "已退回", "已关闭"].map((v) => ({ value: v, label: v }))} />
-        <Select placeholder="发布状态" allowClear style={{ width: 140 }} value={filters.publish || undefined} onChange={(v) => setFilters({ ...filters, publish: v || "" })} options={["未公开", "已公开", "已撤下"].map((v) => ({ value: v, label: v }))} />
-        <Button onClick={() => setFilters({ title: "", author: "", review: "", publish: "" })}>重置</Button>
       </Space>
-      <Table
-        rowKey="id"
-        dataSource={rows}
-        locale={{ emptyText: filters.title || filters.author || filters.review || filters.publish ? "没有匹配的记录，可清筛选" : "暂无数据，点击新建" }}
-        pagination={{ pageSize, showSizeChanger: true, pageSizeOptions: [20, 50, 100], onShowSizeChange: (_, size) => setPageSize(size) }}
-        scroll={{ x: 1100 }}
-        columns={[
-          { title: "标题", dataIndex: ["draft", "title"], render: (_v, row: Work) => row.draft.title || row.candidate?.title || row.published?.title || "未命名" },
-          { title: "署名", render: (_v, row: Work) => authorName(row.authorId) },
-          { title: "分类", render: (_v, row: Work) => categoryPath(cats, row.draft.categoryId) || "—" },
-          { title: "审核", dataIndex: "reviewStatus", render: (v: string) => <StatusTag value={v} /> },
-          { title: "发布", dataIndex: "publishStatus", render: (v: string) => <StatusTag value={v} /> },
-          { title: "公开时间", dataIndex: "publishedAt", render: (v: string) => formatTime(v), sorter: (a: Work, b: Work) => a.publishedAt.localeCompare(b.publishedAt) },
-          ...(kind === "article" ? [{ title: "公众号", dataIndex: "wechatStatus", render: (v: string) => <StatusTag value={v} /> }] : []),
-          ...(kind === "video" ? [{ title: "处理", render: (_v: unknown, row: Work) => <StatusTag value={row.draft.videoStatus} /> }] : []),
-          {
-            title: "操作",
-            render: (_v, row: Work) => (
-              <Space>
-                <Link to={`${BASE[kind]}/edit/${row.id}`}>查看</Link>
-                {allowed("content.submit") && row.reviewStatus !== "待审" && <a onClick={async () => {
-                  if (!session) return;
-                  const result = await submitWork(actorOf(session), row.id);
-                  message[explain(result, "已送审，读者仍看不到这一版").type](explain(result, "已送审，读者仍看不到这一版").text);
-                }}>送审</a>}
-                {allowed("content.publish") && row.reviewStatus === "已通过" && row.publishStatus !== "已公开" && <a onClick={async () => {
-                  if (!session) return;
-                  const result = await publishWork(actorOf(session), row.id);
-                  message[explain(result, "已公开").type](explain(result, "已公开").text);
-                }}>公开</a>}
-                {allowed("content.withdraw") && row.publishStatus === "已公开" && <a onClick={() => {
-                  let reason = "";
-                  modal.confirm({
-                    title: "撤下作品",
-                    content: <Input.TextArea placeholder="撤下原因，必填" onChange={(e) => { reason = e.target.value; }} />,
-                    okText: "撤下",
-                    okButtonProps: { danger: true },
-                    onOk: async () => {
-                      if (!session) return;
-                      const result = await withdrawWork(actorOf(session), row.id, reason);
-                      if (!result.ok) { message.error(result.message); throw new Error(result.message); }
-                      message.success("读者入口已关闭");
-                    },
-                  });
-                }}>撤下</a>}
-                {allowed("review.view") && row.reviewStatus === "待审" && <Link to="/admin/review">去审核</Link>}
+      {view.length === 0 && <div className="empty-box">{filters.title || filters.author || tab !== "all" ? "没有匹配的内容" : "还没有内容，点击右上角新建"}</div>}
+      {view.map((row) => {
+        const title = row.draft.title || row.candidate?.title || row.published?.title || "未命名";
+        const coverId = row.draft.coverId || row.candidate?.coverId || row.published?.coverId || "";
+        const cover = materials.find((item) => item.id === coverId)?.dataUrl;
+        return (
+          <div className="content-row" key={row.id}>
+            {cover ? <img src={cover} alt="" /> : <div className="thumb-fallback" />}
+            <div>
+              <h3>{title}</h3>
+              <p>{authorName(row.authorId)} · {categoryPath(cats, row.draft.categoryId) || "未分类"} · {formatTime(row.publishedAt || row.updatedAt)}</p>
+              <Space size={4} style={{ marginTop: 6 }}>
+                <StatusTag value={row.reviewStatus} />
+                <StatusTag value={row.publishStatus} />
+                {kind === "article" && row.wechatStatus && <StatusTag value={row.wechatStatus} />}
+                {kind === "video" && <StatusTag value={row.draft.videoStatus} />}
               </Space>
-            ),
-          },
-        ]}
-      />
+            </div>
+            <div className="row-actions">
+              <Link to={`${BASE[kind]}/edit/${row.id}`}>编辑</Link>
+              {allowed("content.submit") && row.reviewStatus !== "待审" && <a onClick={async () => {
+                if (!session) return;
+                const result = await submitWork(actorOf(session), row.id);
+                message[explain(result, "已送审，读者仍看不到这一版").type](explain(result, "已送审，读者仍看不到这一版").text);
+              }}>送审</a>}
+              {allowed("content.publish") && row.reviewStatus === "已通过" && row.publishStatus !== "已公开" && <a onClick={async () => {
+                if (!session) return;
+                const result = await publishWork(actorOf(session), row.id);
+                message[explain(result, "已公开").type](explain(result, "已公开").text);
+              }}>公开</a>}
+              {allowed("content.withdraw") && row.publishStatus === "已公开" && <a onClick={() => {
+                let reason = "";
+                modal.confirm({
+                  title: "撤下作品",
+                  content: <Input.TextArea placeholder="撤下原因，必填" onChange={(e) => { reason = e.target.value; }} />,
+                  okText: "撤下",
+                  okButtonProps: { danger: true },
+                  onOk: async () => {
+                    if (!session) return;
+                    const result = await withdrawWork(actorOf(session), row.id, reason);
+                    if (!result.ok) { message.error(result.message); throw new Error(result.message); }
+                    message.success("读者入口已关闭");
+                  },
+                });
+              }}>撤下</a>}
+              {allowed("review.view") && row.reviewStatus === "待审" && <Link to="/admin/review">去审核</Link>}
+            </div>
+          </div>
+        );
+      })}
+      {rows.length > pageSize && (
+        <Space>
+          <Button disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>上一页</Button>
+          <span>{page} / {Math.ceil(rows.length / pageSize)}</span>
+          <Button disabled={page >= Math.ceil(rows.length / pageSize)} onClick={() => setPage((n) => n + 1)}>下一页</Button>
+        </Space>
+      )}
     </div>
   );
 }
@@ -174,37 +194,56 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
   const catOptions = bundle.data.cats.filter((c) => c.status === "启用").map((c) => ({ value: c.id, label: categoryPath(bundle.data!.cats, c.id) }));
   const tagOptions = bundle.data.tags.filter((t) => t.status === "启用").map((t) => ({ value: t.id, label: t.aliases.length ? `${t.name}（${t.aliases.join("、")}）` : t.name }));
 
+  const authorLabel = authors.find((item) => item.id === authorId)?.name || "未署名";
   return (
-    <div style={{ maxWidth: 920 }}>
-      <Space style={{ marginBottom: 12 }}>
-        <Link to={BASE[kind]}>返回列表</Link>
-        <h2 style={{ margin: 0 }}>{id === "new" ? `新建${KIND_LABEL[kind]}` : draft.title || "编辑"}</h2>
+    <div className="editor-page">
+      <div className="editor-bar">
+        <Link to={BASE[kind]}>返回</Link>
+        <b style={{ marginLeft: 8 }}>{id === "new" ? `新建${KIND_LABEL[kind]}` : "编辑"}</b>
         {bundle.data.work && <StatusTag value={bundle.data.work.reviewStatus} />}
         {bundle.data.work?.safetyFlag && <StatusTag value={bundle.data.work.safetyFlag} />}
-      </Space>
-      <Form layout="vertical" disabled={readOnly}>
+        <div className="spacer" />
+        {!readOnly && <>
+          <Button onClick={() => persist(false)}>保存</Button>
+          <Button type="primary" onClick={() => persist(true)}>送审</Button>
+        </>}
+      </div>
+      <Form layout="vertical" disabled={readOnly} className="editor-grid">
+        <div className="editor-main">
+        <Form.Item label="标题" required extra="去首尾空白后不能为空，最多 160 字" className="title-item">
+          <Input value={draft.title} maxLength={160} placeholder="请输入标题" bordered={false} onChange={(e) => patch({ title: e.target.value })} />
+        </Form.Item>
+        {kind !== "video" && (
+          <Form.Item label="正文" required={kind === "article"} extra={kind === "note" ? "可以空，但不能代替图集" : "至少一段有效内容"}>
+            <RichEditor value={draft.body} onChange={(body) => patch({ body })} />
+          </Form.Item>
+        )}
+        {kind === "video" && (
+          <Form.Item label="主视频" required extra="处理中的视频不能送审">
+            <Space>
+              <span>{materials.find((m) => m.id === draft.videoId)?.title || "未选择"}</span>
+              <StatusTag value={draft.videoStatus} />
+              <span>{draft.duration}</span>
+              <Button onClick={() => setPicker("video")}>选择视频</Button>
+            </Space>
+          </Form.Item>
+        )}
+        </div>
+        <div className="editor-side">
         <Form.Item label="署名作者" required>
           <Select value={authorId || undefined} placeholder="搜索并选择" showSearch optionFilterProp="label" options={authors.map((a) => ({ value: a.id, label: a.name }))} onChange={setAuthorId} />
         </Form.Item>
-        <Form.Item label="标题" required extra="去首尾空白后不能为空，最多 160 字">
-          <Input value={draft.title} maxLength={160} onChange={(e) => patch({ title: e.target.value })} />
+        <Form.Item label="封面" required>
+          <Space direction="vertical">
+            {cover && <img src={cover.dataUrl} alt="" width={160} height={100} style={{ objectFit: "cover", borderRadius: 8 }} />}
+            <Button onClick={() => setPicker("cover")}>选择封面</Button>
+          </Space>
         </Form.Item>
         {kind !== "note" && (
           <Form.Item label={kind === "video" ? "简介" : "摘要"} extra={kind === "article" ? "勾选同步公众号时，送审必填" : "选填"}>
             <Input.TextArea rows={3} value={draft.summary} onChange={(e) => patch({ summary: e.target.value })} />
           </Form.Item>
         )}
-        {kind !== "video" && (
-          <Form.Item label="正文" required={kind === "article"} extra={kind === "note" ? "可以空，但不能代替图集" : "至少一段有效内容"}>
-            <RichEditor value={draft.body} onChange={(body) => patch({ body })} />
-          </Form.Item>
-        )}
-        <Form.Item label="封面" required>
-          <Space>
-            {cover && <img src={cover.dataUrl} alt="" width={96} height={64} style={{ objectFit: "cover", borderRadius: 8 }} />}
-            <Button onClick={() => setPicker("cover")}>选择封面</Button>
-          </Space>
-        </Form.Item>
         {kind === "note" && (
           <Form.Item label="图集及顺序" required>
             <Space direction="vertical">
@@ -227,16 +266,6 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
                 );
               })}
               <Button onClick={() => setPicker("gallery")}>添加图片</Button>
-            </Space>
-          </Form.Item>
-        )}
-        {kind === "video" && (
-          <Form.Item label="主视频" required extra="处理中的视频不能送审">
-            <Space>
-              <span>{materials.find((m) => m.id === draft.videoId)?.title || "未选择"}</span>
-              <StatusTag value={draft.videoStatus} />
-              <span>{draft.duration}</span>
-              <Button onClick={() => setPicker("video")}>选择视频</Button>
             </Space>
           </Form.Item>
         )}
@@ -269,12 +298,19 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
             <Button onClick={() => patch({ mounts: [...draft.mounts, { id: `mt-${Date.now()}`, type: "合集", target: "" }] })}>添加挂载</Button>
           </Space>
         </Form.Item>
-        {!readOnly && (
-          <Space>
-            <Button type="primary" onClick={() => persist(false)}>保存</Button>
-            <Button onClick={() => persist(true)}>送审</Button>
-          </Space>
-        )}
+        </div>
+        <aside className="editor-phone">
+          <div style={{ color: "#8c8c8c", marginBottom: 8 }}>手机预览</div>
+          <div className="editor-phone-screen">
+            {cover && <img src={cover.dataUrl} alt="" />}
+            <div>
+              <h3>{draft.title || "标题"}</h3>
+              <div style={{ color: "#999", fontSize: 12 }}>{authorLabel}</div>
+              <p>{draft.summary}</p>
+              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(draft.body) || `<p style="color:#bbb">${stripHtml(draft.body) || "正文会显示在这里"}</p>` }} />
+            </div>
+          </div>
+        </aside>
       </Form>
       <MaterialModal
         open={picker != null}

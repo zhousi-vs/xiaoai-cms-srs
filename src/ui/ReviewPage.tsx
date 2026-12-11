@@ -68,10 +68,10 @@ export function ReviewPage() {
 
   return (
     <div>
-      <Space style={{ width: "100%", justifyContent: "space-between" }}>
-        <h2 style={{ marginTop: 0 }}>内容审核</h2>
+      <div className="page-head">
+        <h2>内容审核</h2>
         <Button onClick={() => { if (!rows.length) { message.info("没有可处理项，不进入空的全屏"); return; } setIndex(0); setQuick(true); }}>快审</Button>
-      </Space>
+      </div>
       <Space wrap style={{ marginBottom: 12 }}>
         <Select style={{ width: 140 }} value={filters.review} onChange={(review) => setFilters({ ...filters, review })} options={["待审", "已通过", "已退回", "已关闭", "全部"].map((v) => ({ value: v, label: v }))} />
         <Select allowClear placeholder="内容类型" style={{ width: 140 }} value={filters.type || undefined} onChange={(type) => setFilters({ ...filters, type: type || "" })} options={[{ value: "article", label: "图文" }, { value: "note", label: "笔记" }, { value: "video", label: "视频" }]} />

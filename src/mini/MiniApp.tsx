@@ -75,27 +75,27 @@ function Home() {
   const works = publicWorks(pack.works).filter((w) => !cat || w.published?.categoryId === cat || categoryPath(pack.cats, w.published?.categoryId || "").includes(tops.find((c) => c.id === cat)?.name || "___"));
   return (
     <div>
-      <Link to="/mini/search"><div style={{ margin: 12, background: "#fff", borderRadius: 999, padding: "8px 14px", color: "#8aa097" }}>搜索养生内容</div></Link>
-      <div style={{ display: "flex", gap: 8, overflow: "auto", padding: "0 12px 8px" }}>
+      <Link className="mp-search" to="/mini/search">搜索养生内容</Link>
+      <div className="mp-chips">
         <Button size="small" type={cat ? "default" : "primary"} onClick={() => setCat("")}>全部</Button>
         {tops.map((c) => <Button key={c.id} size="small" type={cat === c.id ? "primary" : "default"} onClick={() => setCat(c.id)}>{c.name}</Button>)}
       </div>
-      <div style={{ padding: "0 14px 8px", color: "#66756e", fontSize: 12 }}>杭州 · 门店 12</div>
+      <div style={{ padding: "0 14px 8px", color: "#999", fontSize: 12 }}>杭州 · 门店 12</div>
       {works.length === 0 && <p style={{ padding: 16 }}>该分栏无作品</p>}
-      {works.map((w) => <CardLink key={w.id} work={w} materials={pack.materials} authors={pack.authors} />)}
+      <div className="waterfall">
+        {works.map((w) => <FeedCard key={w.id} work={w} materials={pack.materials} authors={pack.authors} />)}
+      </div>
     </div>
   );
 }
 
-function CardLink({ work, materials, authors }: { work: Work; materials: { id: string; dataUrl: string }[]; authors: { id: string; name: string }[] }) {
+function FeedCard({ work, materials, authors }: { work: Work; materials: { id: string; dataUrl: string }[]; authors: { id: string; name: string }[] }) {
   const snap = work.published as Snapshot;
   return (
-    <Link className="mp-card" to={`/mini/detail/${work.id}`}>
+    <Link className="feed-card" to={`/mini/detail/${work.id}`}>
       <img src={coverOf(materials, snap.coverId)} alt="" />
-      <div style={{ padding: "8px 8px 8px 0" }}>
-        <b>{snap.title}</b>
-        <div style={{ color: "#66756e", fontSize: 12 }}>{work.kind === "article" ? "图文" : work.kind === "note" ? "笔记" : "视频"} · {authors.find((a) => a.id === work.authorId)?.name}</div>
-      </div>
+      <b>{snap.title}</b>
+      <span>{authors.find((a) => a.id === work.authorId)?.name}</span>
     </Link>
   );
 }
@@ -166,12 +166,12 @@ function Detail() {
   const author = pack.authors.find((a) => a.id === work.authorId);
   const video = pack.materials.find((m) => m.id === snap.videoId);
   return (
-    <div style={{ background: "#fff" }}>
-      {snap.coverId && <img src={coverOf(pack.materials, snap.coverId)} alt="" style={{ width: "100%", height: 200, objectFit: "cover" }} />}
-      <div style={{ padding: 14 }}>
-        <div style={{ color: "#66756e", fontSize: 12 }}>{work.kind === "article" ? "图文" : work.kind === "note" ? "笔记" : "视频"}</div>
-        <h2>{snap.title}</h2>
-        <Link to={`/mini/author/${work.authorId}`}>{author?.name}</Link>
+    <div className="mp-detail">
+      {snap.coverId && <img className="cover" src={coverOf(pack.materials, snap.coverId)} alt="" />}
+      <div className="body">
+        <div style={{ color: "#999", fontSize: 12 }}>{work.kind === "article" ? "图文" : work.kind === "note" ? "笔记" : "视频"}</div>
+        <h2 style={{ margin: "6px 0" }}>{snap.title}</h2>
+        <Link className="mp-author" to={`/mini/author/${work.authorId}`}><i>{(author?.name || "艾").slice(0, 1)}</i>{author?.name}</Link>
         {author?.certification === "已认证" && <span style={{ marginLeft: 8, color: "#0c7d64" }}>{author.title || "已认证"}</span>}
         {work.kind === "video" && (video?.mime.startsWith("video/") ? <video src={video.dataUrl} controls poster={coverOf(pack.materials, snap.coverId)} style={{ width: "100%", marginTop: 12 }} /> : <p>短时播放资源（演示片）· {snap.duration}</p>)}
         {work.kind === "note" && <div style={{ display: "grid", gap: 8, marginTop: 12 }}>{snap.galleryIds.map((gid) => <img key={gid} src={coverOf(pack.materials, gid)} alt="" style={{ width: "100%", borderRadius: 8 }} />)}</div>}
@@ -206,10 +206,10 @@ function AuthorHome() {
       <div style={{ padding: 12 }}>
         <h3>视频</h3>
         {videos.length === 0 && <p>暂无作品</p>}
-        {videos.map((w) => <CardLink key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}
+        {videos.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}
         <h3>非视频</h3>
         {others.length === 0 && <p>暂无作品</p>}
-        {others.map((w) => <CardLink key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}
+        {others.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}
       </div>
     </div>
   );
@@ -261,7 +261,7 @@ function Search() {
       </div>}
       {suggest.length > 0 && <div style={{ background: "#fff", margin: 12, borderRadius: 12 }}>{suggest.map((k) => <div key={k.id} style={{ padding: 10 }} onClick={() => commit(k.word)}>{k.word}</div>)}</div>}
       {submitted && results.length === 0 && <p style={{ padding: 16 }}>无匹配，可换个词。</p>}
-      {data.data && results.map((w) => <CardLink key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}
+      {data.data && results.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}
     </div>
   );
 }
