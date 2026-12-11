@@ -5,7 +5,7 @@ import { listAuthors, listCategories, listCollections, listGrants, listKeywords,
 import { listEdges, listNodes, listNodeTypes, neighborIds } from "../domain/graph";
 import { useDb } from "../domain/useDb";
 import { HEALTH_TEXT, MEMBERS, type Author, type GraphEdge, type GraphNode, type Snapshot, type Work } from "../domain/types";
-import { formatTime, sanitizeHtml } from "../domain/text";
+import { sanitizeHtml } from "../domain/text";
 
 const READER_KEY = "xiaoai-reader";
 const HISTORY_KEY = "xiaoai-search-history";
@@ -30,12 +30,6 @@ function coverOf(materials: { id: string; dataUrl: string }[], id: string) {
   return materials.find((m) => m.id === id)?.dataUrl || "";
 }
 
-function showCount(id: string): number {
-  let n = 0;
-  for (const ch of id) n = (n * 33 + ch.charCodeAt(0)) % 900;
-  return 18 + n;
-}
-
 function Icon({ d, size = 22 }: { d: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -50,31 +44,11 @@ function IconSearch() {
 function IconHome() {
   return <Icon d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" />;
 }
-function IconCompass() {
-  return <Icon d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM14.5 9.5l-1 4-4 1 1-4z" />;
+function IconVideo() {
+  return <Icon d="M4 7.5A2.5 2.5 0 0 1 6.5 5h7A2.5 2.5 0 0 1 16 7.5v9A2.5 2.5 0 0 1 13.5 19h-7A2.5 2.5 0 0 1 4 16.5zM16 10l4-2v8l-4-2z" />;
 }
-function IconBell() {
-  return <Icon d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5zM10 19a2 2 0 0 0 4 0" />;
-}
-function IconUser() {
-  return <Icon d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zM5 20a7 7 0 0 1 14 0" />;
-}
-function IconHeart({ on }: { on?: boolean }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" fill={on ? "#FF2442" : "none"} stroke={on ? "#FF2442" : "currentColor"} strokeWidth="1.7" />
-    </svg>
-  );
-}
-function IconStar({ on }: { on?: boolean }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3.5l2.4 5 5.6.8-4 4 1 5.5L12 16.8 6.9 18.8l1-5.5-4-4 5.6-.8z" fill={on ? "#FF2442" : "none"} stroke={on ? "#FF2442" : "currentColor"} strokeWidth="1.6" />
-    </svg>
-  );
-}
-function IconChat() {
-  return <Icon size={18} d="M5 17.5V7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v6A2.5 2.5 0 0 1 16.5 16H9z" />;
+function IconNote() {
+  return <Icon d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5zM14 3.5V9h5.5" />;
 }
 function IconPlay() {
   return (
@@ -84,56 +58,26 @@ function IconPlay() {
   );
 }
 
-const DockCtx = createContext<(info: { id: string } | null) => void>(() => {});
 const SkinCtx = createContext<(dark: boolean) => void>(() => {});
 
 function Shell({ children }: { children: ReactNode }) {
-  const [dock, setDock] = useState<{ id: string } | null>(null);
   const [dark, setDark] = useState(false);
-  const [plus, setPlus] = useState(false);
   return (
     <SkinCtx.Provider value={setDark}>
-    <DockCtx.Provider value={setDock}>
       <div className="phone-page">
         <div className={`phone xhs ${dark ? "xhs-dark" : ""}`}>
           <div className="phone-screen">
-            <div className="xhs-status"><span>9:41</span><Link to="/admin">后台</Link></div>
+            <div className="xhs-status"><span>9:41</span><Link to="/admin">返回后台</Link></div>
             <div className="phone-body">{children}</div>
-            {dock && !dark && <DetailDock id={dock.id} />}
             <nav className="xhs-tabbar">
               <NavLink to="/mini" end className={({ isActive }) => isActive ? "on" : ""}><IconHome /><span>首页</span></NavLink>
-              <NavLink to="/mini/notes" className={({ isActive }) => isActive ? "on" : ""}><IconCompass /><span>发现</span></NavLink>
-              <button type="button" className="xhs-plus" aria-label="更多入口" onClick={() => setPlus(true)}><span>+</span></button>
-              <NavLink to="/mini/inbox" className={({ isActive }) => isActive ? "on" : ""}><IconBell /><span>消息</span></NavLink>
-              <NavLink to="/mini/me" className={({ isActive }) => isActive ? "on" : ""}><IconUser /><span>我</span></NavLink>
+              <NavLink to="/mini/videos" className={({ isActive }) => isActive ? "on" : ""}><IconVideo /><span>视频</span></NavLink>
+              <NavLink to="/mini/notes" className={({ isActive }) => isActive ? "on" : ""}><IconNote /><span>笔记</span></NavLink>
             </nav>
-            {plus && (
-              <div className="xhs-mask" role="presentation" onClick={() => setPlus(false)}>
-                <div className="xhs-sheet" onClick={(e) => e.stopPropagation()}>
-                  <Link to="/mini/videos" onClick={() => setPlus(false)}>视频</Link>
-                  <Link to="/mini/notes" onClick={() => setPlus(false)}>笔记</Link>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>
-    </DockCtx.Provider>
     </SkinCtx.Provider>
-  );
-}
-
-function DetailDock({ id }: { id: string }) {
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const base = showCount(id);
-  return (
-    <div className="xhs-dock">
-      <div className="xhs-dock-input">说点什么...</div>
-      <button type="button" onClick={() => setLiked((v) => !v)}><IconHeart on={liked} />{base + (liked ? 1 : 0)}</button>
-      <button type="button" onClick={() => setSaved((v) => !v)}><IconStar on={saved} />{saved ? 1 : 0}</button>
-      <button type="button"><IconChat />{Math.max(1, base % 17)}</button>
-    </div>
   );
 }
 
@@ -149,27 +93,9 @@ export function MiniApp() {
         <Route path="search" element={<Search />} />
         <Route path="topic/:id" element={<Topic />} />
         <Route path="collection/:id" element={<CollectionWatch />} />
-        <Route path="inbox" element={<Placeholder title="消息" text="暂无新消息" />} />
-        <Route path="me" element={<Me />} />
         <Route path="activate" element={<Activate />} />
       </Routes>
     </Shell>
-  );
-}
-
-function Placeholder({ title, text }: { title: string; text: string }) {
-  return <div className="xhs-empty"><b>{title}</b><p>{text}</p></div>;
-}
-
-function Me() {
-  const reader = useReader();
-  return (
-    <div className="xhs-me">
-      <div className="xhs-avatar lg">我</div>
-      <h2>{reader.member?.name || "未登录"}</h2>
-      <p>这里是阅读账号。合集资格仍在合集页登录。</p>
-      <Link to="/mini/collection/col-1">去看合集</Link>
-    </div>
   );
 }
 
@@ -191,32 +117,22 @@ function BackRow({ extra }: { extra?: ReactNode }) {
 function Home() {
   const data = useCatalog();
   const [cat, setCat] = useState("");
-  const [top, setTop] = useState<"关注" | "发现" | "附近">("发现");
   if (!data.data) return <p className="xhs-pad">{data.error || "加载中"}</p>;
   const pack = data.data;
   const tops = pack.cats.filter((c) => !c.parentId && c.status === "启用").sort((a, b) => a.order - b.order);
   const works = publicWorks(pack.works).filter((w) => !cat || inColumn(w.published?.categoryId || "", cat, pack.cats));
   return (
-    <div className="xhs-home">
-      <div className="xhs-top">
-        <span />
-        <div className="xhs-seg">
-          {(["关注", "发现", "附近"] as const).map((name) => (
-            <button key={name} type="button" className={top === name ? "on" : ""} onClick={() => setTop(name)}>{name}</button>
-          ))}
-        </div>
-        <Link to="/mini/search" aria-label="搜索"><IconSearch /></Link>
+    <div>
+      <Link className="mp-search" to="/mini/search"><IconSearch />搜索养生内容</Link>
+      <div className="xhs-channels">
+        <button type="button" className={cat ? "" : "on"} onClick={() => setCat("")}>全部</button>
+        {tops.map((c) => <button key={c.id} type="button" className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.name}</button>)}
       </div>
-      {top === "发现" && (
-        <div className="xhs-channels">
-          <button type="button" className={cat ? "" : "on"} onClick={() => setCat("")}>全部</button>
-          {tops.map((c) => <button key={c.id} type="button" className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.name}</button>)}
-        </div>
-      )}
-      {top !== "发现" && <div className="xhs-empty"><b>{top}</b><p>{top === "关注" ? "还没有关注的作者" : "附近暂无内容 · 杭州"}</p></div>}
-      {top === "发现" && <div className="xhs-loc">杭州 · 门店 12</div>}
-      {top === "发现" && works.length === 0 && <p className="xhs-pad">该分栏无作品</p>}
-      {top === "发现" && <div className="waterfall">{works.map((w) => <FeedCard key={w.id} work={w} materials={pack.materials} authors={pack.authors} />)}</div>}
+      <div className="xhs-loc">杭州 · 门店 12</div>
+      {works.length === 0 && <p className="xhs-pad">该分栏无作品</p>}
+      <div className="waterfall">
+        {works.map((w) => <FeedCard key={w.id} work={w} materials={pack.materials} authors={pack.authors} />)}
+      </div>
     </div>
   );
 }
@@ -234,7 +150,7 @@ function inColumn(categoryId: string, selected: string, cats: { id: string; pare
 
 function FeedCard({ work, materials, authors }: { work: Work; materials: { id: string; dataUrl: string }[]; authors: { id: string; name: string }[] }) {
   const snap = work.published as Snapshot;
-  const name = authors.find((a) => a.id === work.authorId)?.name || "晓艾";
+  const name = authors.find((a) => a.id === work.authorId)?.name || "";
   return (
     <Link className="feed-card" to={`/mini/detail/${work.id}`}>
       <span className="xhs-cover">
@@ -243,9 +159,8 @@ function FeedCard({ work, materials, authors }: { work: Work; materials: { id: s
       </span>
       <b>{snap.title}</b>
       <span className="xhs-meta">
-        <i className="xhs-avatar">{name.slice(0, 1)}</i>
+        <i className="xhs-avatar">{(name || "艾").slice(0, 1)}</i>
         <em>{name}</em>
-        <span className="xhs-like"><IconHeart />{showCount(work.id)}</span>
       </span>
     </Link>
   );
@@ -259,7 +174,6 @@ function Videos() {
   const rows = publicWorks(pack.works).filter((w) => w.kind === "video");
   return (
     <div className="xhs-videos">
-      <BackRow extra={<b>视频</b>} />
       {rows.map((w) => {
         const video = pack.materials.find((m) => m.id === w.published?.videoId);
         const author = pack.authors.find((a) => a.id === w.authorId);
@@ -306,53 +220,43 @@ function Notes() {
 function Detail() {
   const { id = "" } = useParams();
   const data = useCatalog();
-  const setDock = useContext(DockCtx);
-  const work = data.data?.works.find((w) => w.id === id);
-  const snap = work && work.publishStatus === "已公开" ? work.published : null;
-  const visible = Boolean(work && snap && snap.distribution === "公开目录" && work.kind !== "video");
-  useEffect(() => {
-    setDock(visible && work ? { id: work.id } : null);
-    return () => setDock(null);
-  }, [visible, work?.id, setDock]);
   if (!data.data) return <p className="xhs-pad">加载中</p>;
+  const pack = data.data;
+  const work = pack.works.find((w) => w.id === id);
+  const snap = work && work.publishStatus === "已公开" ? work.published : null;
   if (!work || !snap) return <div className="xhs-empty"><h3>内容不可用</h3><p>草稿、待审、已撤下、仅合集内或找不到的内容都不展示正文。</p></div>;
   if (snap.distribution !== "公开目录") return <div className="xhs-empty"><h3>内容不可用</h3><p>这篇只在合集内阅读。</p></div>;
-  if (work.kind === "video") return <VideoDetail work={work} snap={snap} pack={data.data} />;
-  return <NoteDetail work={work} snap={snap} pack={data.data} />;
+  if (work.kind === "video") return <VideoDetail work={work} snap={snap} pack={pack} />;
+  return <NoteDetail work={work} snap={snap} pack={pack} />;
 }
 
 function NoteDetail({ work, snap, pack }: { work: Work; snap: Snapshot; pack: NonNullable<ReturnType<typeof useCatalog>["data"]> }) {
   const author = pack.authors.find((a) => a.id === work.authorId);
-  const images = work.kind === "note" && snap.galleryIds.length ? snap.galleryIds : snap.coverId ? [snap.coverId] : [];
-  const [idx, setIdx] = useState(0);
-  const [follow, setFollow] = useState(false);
-  const safeIdx = Math.min(idx, Math.max(images.length - 1, 0));
   const nodes = (snap.nodeIds || []).map((nid) => pack.nodes.find((n) => n.id === nid && n.status === "启用")).filter((n): n is GraphNode => Boolean(n));
+  const kind = work.kind === "article" ? "图文" : "笔记";
   return (
     <div className="xhs-note">
       <div className="xhs-authorbar">
         <BackButton />
         <Link className="xhs-author" to={`/mini/author/${work.authorId}`}><i className="xhs-avatar">{(author?.name || "艾").slice(0, 1)}</i>{author?.name}</Link>
-        <button type="button" className={`xhs-follow ${follow ? "on" : ""}`} onClick={() => setFollow((v) => !v)}>{follow ? "已关注" : "关注"}</button>
+        {author?.certification === "已认证" && <span className="xhs-badge">{author.title || "已认证"}</span>}
       </div>
-      {images.length > 0 && (
-        <button type="button" className="xhs-slide" onClick={() => setIdx((n) => (n + 1) % images.length)}>
-          <img src={coverOf(pack.materials, images[safeIdx])} alt="" />
-          {images.length > 1 && <span className="xhs-dots">{images.map((_, i) => <i key={i} className={i === safeIdx ? "on" : ""} />)}</span>}
-        </button>
-      )}
+      {snap.coverId && <img className="xhs-coverimg" src={coverOf(pack.materials, snap.coverId)} alt="" />}
+      {work.kind === "note" && snap.galleryIds.map((gid) => <img key={gid} className="xhs-coverimg" src={coverOf(pack.materials, gid)} alt="" />)}
       <div className="xhs-article">
+        <div className="xhs-sub">{kind}</div>
         <h2>{snap.title}</h2>
         <div className="xhs-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(snap.body) }} />
-        <div className="xhs-hashes">
-          {nodes.map((n) => <Link key={n.id} to={`/mini/topic/${n.id}`}>#{n.name}</Link>)}
-        </div>
+        {nodes.length > 0 && (
+          <div className="xhs-hashes">
+            {nodes.map((n) => <Link key={n.id} to={`/mini/topic/${n.id}`}>#{n.name}</Link>)}
+          </div>
+        )}
         {snap.mounts.filter((m) => m.target).map((m) => (
           <div key={m.id} className="xhs-mount">
             {m.type === "合集" ? <Link to="/mini/collection/col-1">{m.type} · {m.target}</Link> : <span>{m.type} · {m.target}</span>}
           </div>
         ))}
-        <p className="xhs-sub">{formatTime(work.publishedAt)} · 杭州</p>
         <div className="xhs-health"><b>健康声明</b><div>{HEALTH_TEXT}</div></div>
         <Related works={relatedWorks(work, pack.works, pack.edges)} materials={pack.materials} authors={pack.authors} />
       </div>
@@ -368,22 +272,15 @@ function VideoDetail({ work, snap, pack }: { work: Work; snap: Snapshot; pack: N
   }, [setDark]);
   const author = pack.authors.find((a) => a.id === work.authorId);
   const video = pack.materials.find((m) => m.id === snap.videoId);
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const base = showCount(work.id);
   return (
     <div className="xhs-immersive">
       <BackRow />
       <div className="xhs-stage">
         {video?.mime.startsWith("video/") ? <video src={video.dataUrl} controls poster={coverOf(pack.materials, snap.coverId)} /> : <img src={coverOf(pack.materials, snap.coverId)} alt="" />}
-        <div className="xhs-vrail">
-          <button type="button" onClick={() => setLiked((v) => !v)}><IconHeart on={liked} /><span>{base + (liked ? 1 : 0)}</span></button>
-          <button type="button" onClick={() => setSaved((v) => !v)}><IconStar on={saved} /><span>{saved ? 1 : 0}</span></button>
-          <button type="button"><IconChat /><span>{Math.max(1, base % 17)}</span></button>
-        </div>
         <div className="xhs-vcaption">
           <Link to={`/mini/author/${work.authorId}`}>@{author?.name}</Link>
           <p>{snap.title}</p>
+          {!video?.mime.startsWith("video/") && snap.duration && <p>短时播放资源（演示片）· {snap.duration}</p>}
         </div>
       </div>
       <div className="xhs-after">
@@ -429,6 +326,7 @@ function Topic() {
   const pack = data.data;
   const node = pack.nodes.find((n) => n.id === id);
   if (!node || node.status !== "启用") return <div className="xhs-empty"><h3>内容不可用</h3><p>这个节点未公开，或已经合并、停用。</p></div>;
+  const typeName = pack.nodeTypes.find((t) => t.id === node.typeId)?.name || "";
   const works = publicWorks(pack.works).filter((w) => w.published && ((w.published.nodeIds || []).includes(node.id) || (node.categoryId && w.published.categoryId === node.categoryId)));
   const neighbors = neighborIds(node.id, pack.edges)
     .map((nid) => pack.nodes.find((n) => n.id === nid))
@@ -437,13 +335,16 @@ function Topic() {
     <div>
       <BackRow />
       <div className="xhs-topic">
-        <h2># {node.name}</h2>
+        {typeName && <div className="xhs-sub">{typeName}</div>}
+        <h2>{node.name}</h2>
         {node.description && <p>{node.description}</p>}
-        {node.aliases.length > 0 && <p className="xhs-sub">别名 {node.aliases.join("、")}</p>}
-        <p className="xhs-sub">{works.length} 篇笔记</p>
-        <div className="xhs-hashes">
-          {neighbors.map((n) => <Link key={n.id} to={`/mini/topic/${n.id}`}>#{n.name}</Link>)}
-        </div>
+        {node.aliases.length > 0 && <p className="xhs-sub">也叫 {node.aliases.join("、")}</p>}
+        {neighbors.length > 0 && (
+          <div className="xhs-hashes">
+            {neighbors.map((n) => <Link key={n.id} to={`/mini/topic/${n.id}`}>#{n.name}</Link>)}
+          </div>
+        )}
+        <b>公开内容</b>
       </div>
       {works.length === 0 && <p className="xhs-pad">还没有挂到这里的公开内容。</p>}
       <div className="waterfall">{works.map((w) => <FeedCard key={w.id} work={w} materials={pack.materials} authors={pack.authors} />)}</div>
@@ -454,29 +355,27 @@ function Topic() {
 function AuthorHome() {
   const { id = "" } = useParams();
   const data = useCatalog();
-  const [tab, setTab] = useState<"笔记" | "收藏">("笔记");
-  const [follow, setFollow] = useState(false);
   if (!data.data) return <p className="xhs-pad">加载中</p>;
   const author = data.data.authors.find((a) => a.id === id);
   if (!author || (author.type === "个人" && author.activation !== "已激活") || author.signatureStatus === "不可用") return <p className="xhs-pad">作者未公开</p>;
   const works = publicWorks(data.data.works).filter((w) => w.authorId === id);
-  const likes = works.reduce((sum, w) => sum + showCount(w.id), 0);
+  const videos = works.filter((w) => w.kind === "video");
+  const others = works.filter((w) => w.kind !== "video");
   return (
     <div>
       <BackRow />
-      <Profile author={author} notes={works.length} likes={likes} follow={follow} onFollow={() => setFollow((v) => !v)} />
-      <div className="xhs-tabs">
-        <button type="button" className={tab === "笔记" ? "on" : ""} onClick={() => setTab("笔记")}>笔记</button>
-        <button type="button" className={tab === "收藏" ? "on" : ""} onClick={() => setTab("收藏")}>收藏</button>
-      </div>
-      {tab === "收藏" && <p className="xhs-pad">还没有收藏</p>}
-      {tab === "笔记" && works.length === 0 && <p className="xhs-pad">暂无作品</p>}
-      {tab === "笔记" && <div className="waterfall">{works.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}</div>}
+      <Profile author={author} />
+      <div className="xhs-section">视频</div>
+      {videos.length === 0 && <p className="xhs-pad">暂无作品</p>}
+      {videos.length > 0 && <div className="waterfall">{videos.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}</div>}
+      <div className="xhs-section">非视频</div>
+      {others.length === 0 && <p className="xhs-pad">暂无作品</p>}
+      {others.length > 0 && <div className="waterfall">{others.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}</div>}
     </div>
   );
 }
 
-function Profile({ author, notes, likes, follow, onFollow }: { author: Author; notes: number; likes: number; follow: boolean; onFollow: () => void }) {
+function Profile({ author }: { author: Author }) {
   return (
     <div className="xhs-profile">
       <div className="xhs-profile-row">
@@ -487,13 +386,6 @@ function Profile({ author, notes, likes, follow, onFollow }: { author: Author; n
         </div>
       </div>
       <p>{author.bio}</p>
-      <div className="xhs-stats">
-        <span><b>{notes}</b>笔记</span>
-        <span><b>0</b>关注</span>
-        <span><b>0</b>粉丝</span>
-        <span><b>{likes}</b>获赞</span>
-      </div>
-      <button type="button" className={`xhs-follow block ${follow ? "on" : ""}`} onClick={onFollow}>{follow ? "已关注" : "关注"}</button>
     </div>
   );
 }
@@ -503,7 +395,6 @@ function Search() {
   const [q, setQ] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [composing, setComposing] = useState(false);
-  const [tab, setTab] = useState<"全部" | "笔记" | "视频" | "用户">("全部");
   const [history, setHistory] = useState<string[]>(() => JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"));
   const keywords = (data.data?.keywords || []).filter((k) => k.enabled).sort((a, b) => a.order - b.order);
   const activeQuery = Boolean(submitted && q.trim() === submitted);
@@ -533,15 +424,13 @@ function Search() {
       return hitNode || [snap.title, snap.summary, author, cat, names].join("\n").includes(submitted);
     });
   }, [submitted, data.data, matchedNodes]);
-  const shown = tab === "视频" ? results.filter((w) => w.kind === "video") : tab === "笔记" ? results.filter((w) => w.kind !== "video") : results;
-  const users = (data.data?.authors || []).filter((a) => submitted && a.name.includes(submitted) && (a.type === "企业" || a.activation === "已激活") && a.signatureStatus !== "不可用");
   return (
     <div className="xhs-search">
       <div className="xhs-searchbar">
-        <BackRow />
+        <BackButton />
         <Input
           value={q}
-          placeholder="搜索笔记、用户"
+          placeholder="搜索"
           onChange={(e) => setQ(e.target.value)}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={(e) => { setComposing(false); setQ((e.target as HTMLInputElement).value); }}
@@ -550,28 +439,17 @@ function Search() {
       </div>
       {!q.trim() && (
         <div className="xhs-block">
-          <div className="xhs-block-h">历史记录 {history.length > 0 && <button type="button" onClick={() => { setHistory([]); localStorage.removeItem(HISTORY_KEY); }}>清除</button>}</div>
           {history.length === 0 && <p className="xhs-sub">还没有最近搜索</p>}
-          <div className="xhs-pills">{history.map((item) => <button key={item} type="button" onClick={() => commit(item)}>{item}</button>)}</div>
-          <div className="xhs-block-h">猜你想搜</div>
-          <div className="xhs-pills">{keywords.map((k) => <button key={k.id} type="button" onClick={() => commit(k.word)}>{k.word}</button>)}</div>
+          {history.map((item) => <button key={item} type="button" className="xhs-history" onClick={() => commit(item)}>{item}</button>)}
+          {history.length > 0 && <button type="button" className="xhs-clear" onClick={() => { setHistory([]); localStorage.removeItem(HISTORY_KEY); }}>清除历史</button>}
         </div>
       )}
       {suggest.length > 0 && <div className="xhs-suggest">{suggest.map((k) => <button key={k.id} type="button" onClick={() => commit(k.word)}>{k.word}</button>)}</div>}
-      {activeQuery && (
-        <div className="xhs-tabs">
-          {(["全部", "笔记", "视频", "用户"] as const).map((name) => <button key={name} type="button" className={tab === name ? "on" : ""} onClick={() => setTab(name)}>{name}</button>)}
-        </div>
-      )}
-      {activeQuery && tab !== "用户" && matchedNodes.length > 0 && (
+      {activeQuery && matchedNodes.length > 0 && (
         <div className="xhs-hashes">{matchedNodes.map((n) => <Link key={n.id} to={`/mini/topic/${n.id}`}>#{n.name}</Link>)}</div>
       )}
-      {activeQuery && tab === "用户" && users.length === 0 && <p className="xhs-pad">没有匹配的用户</p>}
-      {activeQuery && tab === "用户" && users.map((a) => (
-        <Link key={a.id} className="xhs-user" to={`/mini/author/${a.id}`}><i className="xhs-avatar">{a.name.slice(0, 1)}</i>{a.name}</Link>
-      ))}
-      {activeQuery && tab !== "用户" && shown.length === 0 && matchedNodes.length === 0 && <p className="xhs-pad">无匹配，可换个词。</p>}
-      {activeQuery && tab !== "用户" && data.data && <div className="waterfall">{shown.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}</div>}
+      {activeQuery && results.length === 0 && matchedNodes.length === 0 && <p className="xhs-pad">无匹配，可换个词。</p>}
+      {activeQuery && data.data && <div className="waterfall">{results.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}</div>}
     </div>
   );
 }
