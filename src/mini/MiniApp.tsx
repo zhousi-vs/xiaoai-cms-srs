@@ -79,8 +79,8 @@ function Home() {
     <div>
       <Link className="mp-search" to="/mini/search">搜索养生内容</Link>
       <div className="mp-chips">
-        <Button size="small" type={cat ? "default" : "primary"} onClick={() => setCat("")}>全部</Button>
-        {tops.map((c) => <Button key={c.id} size="small" type={cat === c.id ? "primary" : "default"} onClick={() => setCat(c.id)}>{c.name}</Button>)}
+        <Button size="small" autoInsertSpace={false} type={cat ? "default" : "primary"} onClick={() => setCat("")}>全部</Button>
+        {tops.map((c) => <Button key={c.id} size="small" autoInsertSpace={false} type={cat === c.id ? "primary" : "default"} onClick={() => setCat(c.id)}>{c.name}</Button>)}
       </div>
       <div style={{ padding: "0 14px 8px", color: "#999", fontSize: 12 }}>杭州 · 门店 12</div>
       {works.length === 0 && <p style={{ padding: 16 }}>该分栏无作品</p>}
@@ -118,7 +118,7 @@ function Videos() {
             <div style={{ padding: 12 }}>
               <b>{w.published?.title}</b>
               <div style={{ marginTop: 8 }}>
-                <Button size="small" onClick={() => setPlaying(playing === w.id ? "" : w.id)}>{playing === w.id ? "暂停" : "播放"}</Button>
+                <Button size="small" autoInsertSpace={false} onClick={() => setPlaying(playing === w.id ? "" : w.id)}>{playing === w.id ? "暂停" : "播放"}</Button>
                 <Link to={`/mini/author/${w.authorId}`} style={{ color: "#b7e6d8", marginLeft: 8 }}>作者</Link>
                 <Link to={`/mini/detail/${w.id}`} style={{ color: "#fff", marginLeft: 8 }}>详情</Link>
               </div>
@@ -152,8 +152,8 @@ function Notes() {
   return (
     <div>
       <div className="mp-chips">
-        <Button size="small" type={tag ? "default" : "primary"} onClick={() => setTag("")}>全部</Button>
-        {tags.map((t) => <Button key={t.id} size="small" type={tag === t.id ? "primary" : "default"} onClick={() => setTag(t.id)}>{t.name}</Button>)}
+        <Button size="small" autoInsertSpace={false} type={tag ? "default" : "primary"} onClick={() => setTag("")}>全部</Button>
+        {tags.map((t) => <Button key={t.id} size="small" autoInsertSpace={false} type={tag === t.id ? "primary" : "default"} onClick={() => setTag(t.id)}>{t.name}</Button>)}
       </div>
       <div className="note-grid">
         {rows.map((w) => (
@@ -215,7 +215,7 @@ function Related({ works, materials, authors }: { works: Work[]; materials: { id
     <div className="mp-related">
       <b>相关推荐</b>
       <p>根据知识图谱里的相邻节点</p>
-      <div className="mp-list">{works.map((w) => <FeedCard key={w.id} work={w} materials={materials} authors={authors} />)}</div>
+      <div className="waterfall">{works.map((w) => <FeedCard key={w.id} work={w} materials={materials} authors={authors} />)}</div>
     </div>
   );
 }
@@ -265,7 +265,7 @@ function Topic() {
         <b>公开内容</b>
         {works.length === 0 && <p>还没有挂到这里的公开内容。</p>}
       </div>
-      <div className="mp-list">
+      <div className="waterfall">
         {works.map((w) => <FeedCard key={w.id} work={w} materials={pack.materials} authors={pack.authors} />)}
       </div>
     </div>
@@ -358,7 +358,7 @@ function Search() {
         </div>
       )}
       {activeQuery && results.length === 0 && matchedNodes.length === 0 && <p style={{ padding: 16 }}>无匹配，可换个词。</p>}
-      {activeQuery && data.data && <div className="mp-list">{results.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}</div>}
+      {activeQuery && data.data && <div className="waterfall">{results.map((w) => <FeedCard key={w.id} work={w} materials={data.data!.materials} authors={data.data!.authors} />)}</div>}
     </div>
   );
 }
@@ -379,7 +379,7 @@ function CollectionWatch() {
     <div style={{ padding: 14 }}>
       <h2>{col.title}</h2>
       <p>{col.intro}</p>
-      {!reader.reader && <div><p>请先登录。登录前的点击不算完成。</p>{MEMBERS.map((m) => <Button key={m.phone} size="small" style={{ marginRight: 6 }} onClick={() => reader.login(m.phone)}>{m.name}</Button>)}</div>}
+      {!reader.reader && <div><p>请先登录。登录前的点击不算完成。</p>{MEMBERS.map((m) => <Button key={m.phone} size="small" autoInsertSpace={false} style={{ margin: "0 6px 6px 0" }} onClick={() => reader.login(m.phone)}>{m.name}</Button>)}</div>}
       {reader.reader && !grant && <p>尚未开通。资格不能从挂载继承。当前会员 {reader.member?.name} <Button size="small" onClick={reader.logout}>退出</Button></p>}
       {grant && <>
         <p>已开通 · {reader.member?.name} <Button size="small" onClick={reader.logout}>退出</Button></p>
