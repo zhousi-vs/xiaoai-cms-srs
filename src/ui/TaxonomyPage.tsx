@@ -1,127 +1,96 @@
-import { App, Button, Form, Input, InputNumber, Modal, Select, Space, Table, Tabs } from "antd";
+import { Alert, App, Button, Form, Input, InputNumber, Space, Table } from "antd";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { actorOf, useAuth } from "../auth";
-import { archiveCategory, categoryPath, deleteRelation, listCategories, listRelations, listTags, listWorks, mergeTags, saveCategory, saveRelation, saveTag, setCategoryStatus, setTagStatus } from "../domain/api";
+import { archiveCategory, listCategories, listWorks, saveCategory, setCategoryStatus } from "../domain/api";
+import { listNodes } from "../domain/graph";
 import { useDb } from "../domain/useDb";
-import type { Category, Tag } from "../domain/types";
+import type { Category } from "../domain/types";
 import { LoadError, Loading } from "./Guard";
 import { StatusTag, explain } from "./widgets";
 
 export function CategoryPage() {
   const { session } = useAuth();
   const { message } = App.useApp();
-  const data = useDb(async () => ({ cats: await listCategories(), works: await listWorks() }));
+  const data = useDb(async () => ({ cats: await listCategories(), works: await listWorks(), nodes: await listNodes() }));
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
   if (data.loading) return <Loading />;
   if (data.error || !data.data) return <LoadError text={data.error} onRetry={data.reload} />;
-  const rows = data.data.cats.filter((c) => c.status !== "已归档").sort((a, b) => categoryPath(data.data!.cats, a.id).localeCompare(categoryPath(data.data!.cats, b.id), "zh"));
+  const rows = data.data.cats.filter((c) => c.status !== "已归档").sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "zh"));
+  const count = (id: string, publishedOnly: boolean) =>
+    data.data!.works.filter((w) => {
+      const snaps = publishedOnly ? [w.published] : [w.draft, w.candidate, w.published];
+      return snaps.some((s) => s?.categoryId === id) && (!publishedOnly || (w.publishStatus === "已公开" && w.published?.distribution === "公开目录"));
+    }).length;
   return (
-    <div>
-      <Space style={{ marginBottom: 12 }}><h2 style={{ margin: 0 }}>内容分类</h2><Button type="primary" onClick={() => { form.resetFields(); setOpen(true); }}>新建</Button></Space>
-      <Table rowKey="id" dataSource={rows} pagination={false} locale={{ emptyText: "暂无分类" }} columns={[
-        { title: "分类名称", render: (_v, row: Category) => <span style={{ paddingLeft: (categoryPath(data.data!.cats, row.id).split(" / ").length - 1) * 16 }}>{row.name}</span> },
-        { title: "路径", render: (_v, row: Category) => categoryPath(data.data!.cats, row.id) },
-        { title: "顺序", dataIndex: "order" },
-        { title: "状态", dataIndex: "status", render: (v: string) => <StatusTag value={v} /> },
-        { title: "子类", render: (_v, row: Category) => data.data!.cats.filter((c) => c.parentId === row.id && c.status !== "已归档").length },
-        { title: "操作", render: (_v, row: Category) => <Space>
-          <a onClick={() => { form.setFieldsValue(row); setOpen(true); }}>改名/移动</a>
-          <a onClick={async () => { if (!session) return; const result = await setCategoryStatus(actorOf(session), row.id, row.status === "停用" ? "启用" : "停用"); message[explain(result, "已更新").type](explain(result, "已更新").text); }}>{row.status === "停用" ? "启用" : "停用"}</a>
-          <a onClick={async () => { if (!session) return; const result = await archiveCategory(actorOf(session), row.id); message[explain(result, "已归档，不是物理删除").type](explain(result, "已归档，不是物理删除").text); }}>删除</a>
-        </Space> },
-      ]} />
-      <Modal title="分类" open={open} onCancel={() => setOpen(false)} onOk={async () => {
-        if (!session) return;
-        const values = await form.validateFields();
-        const result = await saveCategory(actorOf(session), values);
-        message[explain(result, "已保存").type](explain(result, "已保存").text);
-        if (result.ok) setOpen(false);
-      }}>
-        <Form form={form} layout="vertical">
+    <div className="stack-page">
+      <div className="page-head">
+        <div>
+          <h2>栏目</h2>
+          <p className="muted">单层、单选。用于小程序导航、分栏目统计，并作为图谱里的顶层节点。</p>
+        </div>
+        <Button type="primary" onClick={() => { form.resetFields(); form.setFieldsValue({ order: rows.length }); setOpen(true); }}>新建栏目</Button>
+      </div>
+      {rows.filter((c) => c.status === "启用").length > 10 && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message="启用栏目已超过 10 个，导航会变挤。建议合并到 5–10 个。" />}
+      {open && (
+        <Form
+          form={form}
+          layout="inline"
+          className="inline-form"
+          onFinish={async (values) => {
+            if (!session) return;
+            const result = await saveCategory(actorOf(session), values);
+            message[explain(result, "已保存，并同步到图谱").type](explain(result, "已保存，并同步到图谱").text);
+            if (result.ok) setOpen(false);
+          }}
+        >
           <Form.Item name="id" hidden><Input /></Form.Item>
-          <Form.Item name="name" label="分类名称" rules={[{ required: true, message: "必填" }]}><Input maxLength={80} /></Form.Item>
-          <Form.Item name="parentId" label="父级" initialValue=""><Select options={[{ value: "", label: "顶级" }, ...rows.map((c) => ({ value: c.id, label: categoryPath(data.data!.cats, c.id) }))]} /></Form.Item>
+          <Form.Item name="name" rules={[{ required: true, message: "必填" }]}><Input placeholder="栏目名称" maxLength={80} /></Form.Item>
+          <Form.Item name="order" initialValue={0}><InputNumber placeholder="顺序" /></Form.Item>
+          <Button htmlType="submit" type="primary">保存</Button>
+          <Button onClick={() => setOpen(false)}>取消</Button>
         </Form>
-      </Modal>
-    </div>
-  );
-}
-
-export function TagPage() {
-  const { session } = useAuth();
-  const { message } = App.useApp();
-  const data = useDb(async () => ({ tags: await listTags(), relations: await listRelations(), works: await listWorks() }));
-  const [open, setOpen] = useState(false);
-  const [merge, setMerge] = useState<Tag | null>(null);
-  const [relOpen, setRelOpen] = useState(false);
-  const [form] = Form.useForm();
-  const [relForm] = Form.useForm();
-  const [mergeForm] = Form.useForm();
-  if (data.loading) return <Loading />;
-  if (data.error || !data.data) return <LoadError text={data.error} onRetry={data.reload} />;
-  const tags = data.data.tags.filter((t) => t.status !== "已合并");
-  const count = (id: string) => data.data!.works.filter((w) => w.draft.tagIds.includes(id) || w.published?.tagIds.includes(id)).length;
-  return (
-    <div>
-      <h2 style={{ marginTop: 0 }}>内容标签</h2>
-      <Tabs items={[
-        { key: "words", label: "词表", children: <>
-          <Button type="primary" style={{ marginBottom: 12 }} onClick={() => { form.resetFields(); setOpen(true); }}>新建</Button>
-          <Table rowKey="id" dataSource={tags} locale={{ emptyText: "暂无标签" }} columns={[
-            { title: "标准名称", dataIndex: "name" },
-            { title: "别名", render: (_v, row: Tag) => row.aliases.join("、") || "—" },
-            { title: "顺序", dataIndex: "order" },
-            { title: "状态", dataIndex: "status", render: (v: string) => <StatusTag value={v} /> },
-            { title: "引用", render: (_v, row: Tag) => count(row.id) },
-            { title: "操作", render: (_v, row: Tag) => <Space>
-              <a onClick={() => { form.setFieldsValue(row); setOpen(true); }}>编辑</a>
-              <a onClick={async () => { if (!session) return; const result = await setTagStatus(actorOf(session), row.id, row.status === "停用" ? "启用" : "停用"); message[explain(result, "已更新").type](explain(result, "已更新").text); }}>{row.status === "停用" ? "启用" : "停用"}</a>
-              <a onClick={() => { setMerge(row); mergeForm.resetFields(); }}>合并</a>
-            </Space> },
-          ]} />
-        </> },
-        { key: "rel", label: "标签关系", children: <>
-          <Button style={{ marginBottom: 12 }} onClick={() => setRelOpen(true)}>新增关系</Button>
-          <Table rowKey="id" dataSource={data.data.relations} locale={{ emptyText: "暂无关系" }} columns={[
-            { title: "主体", render: (_v, row) => data.data!.tags.find((t) => t.id === row.fromId)?.name },
-            { title: "关系", dataIndex: "type" },
-            { title: "客体", render: (_v, row) => data.data!.tags.find((t) => t.id === row.toId)?.name },
-            { title: "操作", render: (_v, row) => <a onClick={async () => { if (!session) return; await deleteRelation(actorOf(session), row.id); }}>删除</a> },
-          ]} />
-        </> },
-      ]} />
-      <Modal title="标签" open={open} onCancel={() => setOpen(false)} onOk={async () => {
-        if (!session) return;
-        const values = await form.validateFields();
-        const result = await saveTag(actorOf(session), values);
-        message[explain(result, "已保存").type](explain(result, "已保存").text);
-        if (result.ok) setOpen(false);
-      }}>
-        <Form form={form} layout="vertical"><Form.Item name="id" hidden><Input /></Form.Item><Form.Item name="name" label="标准名称" rules={[{ required: true }]}><Input maxLength={80} /></Form.Item><Form.Item name="order" label="选择顺序" initialValue={0}><InputNumber /></Form.Item></Form>
-      </Modal>
-      <Modal title="新增关系" open={relOpen} onCancel={() => setRelOpen(false)} onOk={async () => {
-        if (!session) return;
-        const values = await relForm.validateFields();
-        const result = await saveRelation(actorOf(session), values.fromId, values.type, values.toId);
-        message[explain(result, "已添加").type](explain(result, "已添加").text);
-        if (result.ok) setRelOpen(false);
-      }}>
-        <Form form={relForm} layout="vertical">
-          <Form.Item name="fromId" label="主体" rules={[{ required: true }]}><Select options={tags.map((t) => ({ value: t.id, label: t.name }))} /></Form.Item>
-          <Form.Item name="type" label="关系" rules={[{ required: true }]}><Select options={["上位词", "相关", "适用于", "部位"].map((v) => ({ value: v, label: v }))} /></Form.Item>
-          <Form.Item name="toId" label="客体" rules={[{ required: true }]}><Select options={tags.map((t) => ({ value: t.id, label: t.name }))} /></Form.Item>
-        </Form>
-      </Modal>
-      <Modal title={`把「${merge?.name || ""}」合并到`} open={!!merge} onCancel={() => setMerge(null)} onOk={async () => {
-        if (!session || !merge) return;
-        const values = await mergeForm.validateFields();
-        const result = await mergeTags(actorOf(session), merge.id, values.targetId);
-        message[explain(result, "已合并，历史稿按新词展示并去重").type](explain(result, "已合并，历史稿按新词展示并去重").text);
-        if (result.ok) setMerge(null);
-      }}>
-        <Form form={mergeForm}><Form.Item name="targetId" label="保留的标准词" rules={[{ required: true }]}><Select options={tags.filter((t) => t.id !== merge?.id).map((t) => ({ value: t.id, label: t.name }))} /></Form.Item></Form>
-      </Modal>
+      )}
+      <Table
+        rowKey="id"
+        dataSource={rows}
+        pagination={false}
+        scroll={{ x: "max-content" }}
+        locale={{ emptyText: "还没有栏目" }}
+        columns={[
+          { title: "栏目", dataIndex: "name" },
+          { title: "顺序", dataIndex: "order", width: 80 },
+          { title: "状态", dataIndex: "status", width: 90, render: (v: string) => <StatusTag value={v} /> },
+          { title: "稿件", width: 80, render: (_v, row: Category) => count(row.id, false) },
+          { title: "已公开", width: 90, render: (_v, row: Category) => count(row.id, true) },
+          {
+            title: "图谱节点",
+            render: (_v, row: Category) => {
+              const node = data.data!.nodes.find((n) => n.categoryId === row.id);
+              return node ? <Link to={`/admin/graph/${node.id}`}>{node.name}</Link> : "—";
+            },
+          },
+          {
+            title: "操作",
+            render: (_v, row: Category) => (
+              <Space wrap>
+                <a onClick={() => { form.setFieldsValue(row); setOpen(true); }}>改名</a>
+                <a onClick={async () => {
+                  if (!session) return;
+                  const result = await setCategoryStatus(actorOf(session), row.id, row.status === "停用" ? "启用" : "停用");
+                  message[explain(result, "已更新，已公开的作品不会因此撤下").type](explain(result, "已更新，已公开的作品不会因此撤下").text);
+                }}>{row.status === "停用" ? "启用" : "停用"}</a>
+                <a onClick={async () => {
+                  if (!session) return;
+                  const result = await archiveCategory(actorOf(session), row.id);
+                  message[explain(result, "已归档").type](explain(result, "已归档").text);
+                }}>删除</a>
+              </Space>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

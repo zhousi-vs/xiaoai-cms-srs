@@ -6,7 +6,6 @@ import {
   listAuthors,
   listCategories,
   listMaterials,
-  listTags,
   listWorks,
   publishWork,
   saveWork,
@@ -16,6 +15,7 @@ import {
   categoryPath,
   selectableAuthors,
 } from "../domain/api";
+import { attachToColumn, isColumnNode, listNodeTypes, listNodes, saveNode, suggestNodes } from "../domain/graph";
 import { useDb } from "../domain/useDb";
 import { formatTime, sanitizeHtml, stripHtml } from "../domain/text";
 import type { Material, Snapshot, WorkKind } from "../domain/types";
@@ -27,7 +27,7 @@ const KIND_LABEL: Record<WorkKind, string> = { article: "文章", note: "笔记"
 const BASE: Record<WorkKind, string> = { article: "/admin/articles", note: "/admin/notes", video: "/admin/videos" };
 
 function emptyDraft(): Snapshot {
-  return { title: "", summary: "", body: "", coverId: "", galleryIds: [], videoId: "", duration: "", videoStatus: "", distribution: "", channels: [], categoryId: "", tagIds: [], mounts: [], syncWechat: false };
+  return { title: "", summary: "", body: "", coverId: "", galleryIds: [], videoId: "", duration: "", videoStatus: "", distribution: "", channels: [], categoryId: "", tagIds: [], nodeIds: [], mounts: [], syncWechat: false };
 }
 
 export function WorkList({ kind }: { kind: WorkKind }) {
@@ -88,7 +88,7 @@ export function WorkList({ kind }: { kind: WorkKind }) {
             {cover ? <img src={cover} alt="" /> : <div className="thumb-fallback" />}
             <div>
               <h3>{title}</h3>
-              <p>{authorName(row.authorId)} · {categoryPath(cats, row.draft.categoryId) || "未分类"} · {formatTime(row.publishedAt || row.updatedAt)}</p>
+              <p>{authorName(row.authorId)} · {categoryPath(cats, row.draft.categoryId) || "未选栏目"} · {formatTime(row.publishedAt || row.updatedAt)}</p>
               <div className="tag-row">
                 <StatusTag value={row.reviewStatus} />
                 <StatusTag value={row.publishStatus} />
@@ -145,14 +145,16 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
   const { session, allowed } = useAuth();
   const { message } = App.useApp();
   const bundle = useDb(async () => {
-    const [works, authors, cats, tags, materials] = await Promise.all([listWorks(), listAuthors(), listCategories(), listTags(), listMaterials()]);
-    return { work: id === "new" ? undefined : works.find((item) => item.id === id), authors, cats, tags, materials };
+    const [works, authors, cats, nodes, materials, nodeTypes] = await Promise.all([listWorks(), listAuthors(), listCategories(), listNodes(), listMaterials(), listNodeTypes()]);
+    return { work: id === "new" ? undefined : works.find((item) => item.id === id), authors, cats, nodes, materials, nodeTypes };
   }, [id]);
   const [draft, setDraft] = useState<Snapshot>(emptyDraft);
   const [authorId, setAuthorId] = useState("");
   const [rev, setRev] = useState(0);
   const [workId, setWorkId] = useState(id);
   const [picker, setPicker] = useState<null | "cover" | "gallery" | "video">(null);
+  const [nodeOpen, setNodeOpen] = useState(false);
+  const [nodeForm] = Form.useForm();
 
   useEffect(() => {
     if (!bundle.data) return;
@@ -191,8 +193,11 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
   if (id !== "new" && !bundle.data.work) return <LoadError text="稿件不存在" onRetry={bundle.reload} />;
   const readOnly = !allowed("content.edit");
   const authors = selectableAuthors(bundle.data.authors);
-  const catOptions = bundle.data.cats.filter((c) => c.status === "启用").map((c) => ({ value: c.id, label: categoryPath(bundle.data!.cats, c.id) }));
-  const tagOptions = bundle.data.tags.filter((t) => t.status === "启用").map((t) => ({ value: t.id, label: t.aliases.length ? `${t.name}（${t.aliases.join("、")}）` : t.name }));
+  const columns = bundle.data.cats.filter((c) => c.status === "启用" && !c.parentId).sort((a, b) => a.order - b.order);
+  const catOptions = columns.map((c) => ({ value: c.id, label: c.name }));
+  const knowledge = bundle.data.nodes.filter((n) => n.status === "启用" && !n.categoryId);
+  const nodeOptions = knowledge.map((n) => ({ value: n.id, label: n.aliases.length ? `${n.name}（${n.aliases.join("、")}）` : n.name }));
+  const suggestions = suggestNodes(draft.title, draft.body, bundle.data.nodes).filter((n) => !(draft.nodeIds || []).includes(n.id));
 
   const authorLabel = authors.find((item) => item.id === authorId)?.name || "未署名";
   return (
@@ -269,11 +274,21 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
             </Space>
           </Form.Item>
         )}
-        <Form.Item label="分类">
-          <Select allowClear showSearch optionFilterProp="label" value={draft.categoryId || undefined} options={catOptions} onChange={(v) => patch({ categoryId: v || "" })} />
+        <Form.Item label="栏目" extra="单选。用于小程序导航，可不选。">
+          <Select disabled={readOnly} allowClear showSearch optionFilterProp="label" placeholder="选择栏目" value={draft.categoryId || undefined} options={catOptions} onChange={(v) => patch({ categoryId: v || "" })} />
         </Form.Item>
-        <Form.Item label="标签">
-          <Select mode="multiple" value={draft.tagIds} options={tagOptions} onChange={(tagIds) => patch({ tagIds })} />
+        <Form.Item label="关联知识节点" extra="按标题和正文里的名称、别名给出建议，点一下加入。">
+          <Select disabled={readOnly} mode="multiple" allowClear showSearch optionFilterProp="label" placeholder="搜索节点或别名" value={draft.nodeIds || []} options={nodeOptions} onChange={(nodeIds) => patch({ nodeIds })} />
+          {!readOnly && suggestions.length > 0 && (
+            <div className="suggest-row">
+              {suggestions.map((n) => (
+                <button key={n.id} type="button" className="suggest-chip" onClick={() => patch({ nodeIds: [...new Set([...(draft.nodeIds || []), n.id])] })}>{n.name}</button>
+              ))}
+            </div>
+          )}
+          {!readOnly && (allowed("graph.manage") || allowed("graph.propose")) && (
+            <Button style={{ marginTop: 8 }} onClick={() => { nodeForm.resetFields(); setNodeOpen(true); }}>{allowed("graph.manage") ? "新建节点" : "提议节点"}</Button>
+          )}
         </Form.Item>
         <Form.Item label="阅读渠道" required extra="一期只开放小程序">
           <Select mode="multiple" value={draft.channels} options={[{ value: "小程序", label: "小程序" }]} onChange={(channels) => patch({ channels })} />
@@ -312,6 +327,32 @@ export function WorkEdit({ kind }: { kind: WorkKind }) {
           </div>
         </aside>
       </Form>
+      <Modal
+        title={allowed("graph.manage") ? "新建知识节点" : "提议知识节点"}
+        open={nodeOpen}
+        onCancel={() => setNodeOpen(false)}
+        onOk={async () => {
+          if (!session) return;
+          const values = await nodeForm.validateFields();
+          const aliases = String(values.aliases || "").split(/[,，、]/).map((item: string) => item.trim()).filter(Boolean);
+          const proposal = !allowed("graph.manage");
+          const result = await saveNode(actorOf(session), { name: values.name, typeId: values.typeId, aliases, description: values.description || "" }, proposal);
+          if (result.ok && !proposal && values.columnId) await attachToColumn(actorOf(session), result.data.id, values.columnId);
+          message[explain(result, proposal ? "已提交。批准前不能选用；未挂栏目时记在未归属" : "已创建并选中").type](explain(result, proposal ? "已提交。批准前不能选用；未挂栏目时记在未归属" : "已创建并选中").text);
+          if (result.ok && !proposal) patch({ nodeIds: [...new Set([...(draft.nodeIds || []), result.data.id])] });
+          if (result.ok) setNodeOpen(false);
+        }}
+      >
+        <Form form={nodeForm} layout="vertical">
+          <Form.Item name="name" label="名称" rules={[{ required: true, message: "必填" }]}><Input maxLength={80} /></Form.Item>
+          <Form.Item name="typeId" label="类型" rules={[{ required: true, message: "必选" }]}>
+            <Select options={(bundle.data?.nodeTypes || []).filter((t) => t.status === "启用" && t.id !== "nt-column").map((t) => ({ value: t.id, label: t.name }))} />
+          </Form.Item>
+          <Form.Item name="aliases" label="别名"><Input placeholder="用顿号分开" /></Form.Item>
+          <Form.Item name="description" label="说明"><Input.TextArea rows={3} maxLength={500} /></Form.Item>
+          {allowed("graph.manage") && <Form.Item name="columnId" label="属于栏目"><Select allowClear showSearch optionFilterProp="label" options={(bundle.data?.nodes || []).filter((n) => isColumnNode(n) && n.status === "启用").map((n) => ({ value: n.id, label: n.name }))} /></Form.Item>}
+        </Form>
+      </Modal>
       <MaterialModal
         open={picker != null}
         type={picker === "video" ? "视频" : "图片"}

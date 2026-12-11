@@ -11,7 +11,7 @@ import {
   MobileOutlined,
   PlusOutlined,
   SafetyOutlined,
-  TagsOutlined,
+  NodeIndexOutlined,
   TeamOutlined,
   VideoCameraOutlined,
   ReadOutlined,
@@ -44,8 +44,8 @@ const GROUPS: { title: string; items: { key: string; label: string; perm: Perm; 
   {
     title: "运营",
     items: [
-      { key: "/admin/categories", label: "分类", perm: "taxonomy.manage", icon: <AppstoreOutlined /> },
-      { key: "/admin/tags", label: "标签", perm: "taxonomy.manage", icon: <TagsOutlined /> },
+      { key: "/admin/categories", label: "栏目", perm: "taxonomy.manage", icon: <AppstoreOutlined /> },
+      { key: "/admin/graph", label: "知识图谱", perm: "graph.view", icon: <NodeIndexOutlined /> },
       { key: "/admin/authors", label: "创作者", perm: "author.view", icon: <TeamOutlined /> },
       { key: "/admin/safety", label: "内容安全", perm: "safety.manage", icon: <SafetyOutlined /> },
       { key: "/admin/audit", label: "审计日志", perm: "audit.view", icon: <AuditOutlined /> },

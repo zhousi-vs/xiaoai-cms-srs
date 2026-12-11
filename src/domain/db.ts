@@ -1,5 +1,5 @@
 const DB_NAME = "xiaoai-cms";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORES = [
   "works",
@@ -15,6 +15,10 @@ export const STORES = [
   "audits",
   "words",
   "keywords",
+  "nodes",
+  "edges",
+  "nodeTypes",
+  "relTypes",
   "meta",
 ] as const;
 

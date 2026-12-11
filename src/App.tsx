@@ -10,7 +10,8 @@ import { Dashboard } from "./ui/Dashboard";
 import { WorkEdit, WorkList } from "./ui/WorkPages";
 import { ReviewPage } from "./ui/ReviewPage";
 import { MaterialPage } from "./ui/MaterialPage";
-import { CategoryPage, TagPage } from "./ui/TaxonomyPage";
+import { CategoryPage } from "./ui/TaxonomyPage";
+import { GraphPage } from "./ui/GraphPage";
 import { CollectionPage } from "./ui/CollectionPage";
 import { AuthorPage } from "./ui/AuthorPage";
 import { AuditPage, SafetyPage } from "./ui/SafetyPage";
@@ -41,7 +42,9 @@ export function App() {
             <Route path="review" element={<Guard perm="review.view"><ReviewPage /></Guard>} />
             <Route path="materials" element={<Guard perm="material.manage"><MaterialPage /></Guard>} />
             <Route path="categories" element={<Guard perm="taxonomy.manage"><CategoryPage /></Guard>} />
-            <Route path="tags" element={<Guard perm="taxonomy.manage"><TagPage /></Guard>} />
+            <Route path="tags" element={<Navigate to="/admin/graph" replace />} />
+            <Route path="graph" element={<Guard perm="graph.view"><GraphPage /></Guard>} />
+            <Route path="graph/:nodeId" element={<Guard perm="graph.view"><GraphPage /></Guard>} />
             <Route path="collections" element={<Guard perm="collection.edit"><CollectionPage /></Guard>} />
             <Route path="authors" element={<Guard perm="author.view"><AuthorPage /></Guard>} />
             <Route path="safety" element={<Guard perm="safety.manage"><SafetyPage /></Guard>} />

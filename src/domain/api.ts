@@ -1,4 +1,6 @@
+import { emit, subscribe } from "./bus";
 import { clearDatabase, deleteOne, getAll, getOne, putOne } from "./db";
+import { columnNodeInUse, listNodes, migrateGraph, syncColumnNode } from "./graph";
 import { seedAll } from "./seed";
 import { hasRichContent, nowIso, scanContent, stripHtml, uid } from "./text";
 import type {
@@ -33,14 +35,7 @@ export interface Err {
 }
 export type Result<T> = Ok<T> | Err;
 
-const listeners = new Set<() => void>();
-export function subscribe(fn: () => void): () => void {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-}
-function emit() {
-  listeners.forEach((fn) => fn());
-}
+export { subscribe };
 function fail(code: string, message: string): Err {
   return { ok: false, code, message };
 }
@@ -55,6 +50,7 @@ export function initCms(): Promise<void> {
     readyPromise = (async () => {
       const seeded = await getOne<{ id: string; value: boolean }>("meta", "seeded");
       if (!seeded?.value) await seedAll();
+      await migrateGraph();
     })();
   }
   return readyPromise;
@@ -191,7 +187,9 @@ function normalizeDraft(draft: Snapshot): Snapshot {
   next.distribution = next.distribution || "";
   next.channels = next.channels || [];
   next.categoryId = next.categoryId || "";
-  next.tagIds = [...new Set(next.tagIds || [])];
+  const linked = next.nodeIds?.length ? next.nodeIds : next.tagIds || [];
+  next.nodeIds = [...new Set(linked)];
+  next.tagIds = [...next.nodeIds];
   next.mounts = next.mounts || [];
   next.syncWechat = Boolean(next.syncWechat);
   if (next.distribution === "仅合集内") next.syncWechat = false;
@@ -223,14 +221,8 @@ export async function submitWork(actor: Actor, id: string): Promise<Result<Work>
     const video = materials.find((m) => m.id === work.draft.videoId);
     if (!video || video.processStatus !== "就绪") return fail("video", "主视频还在处理或不可播放，不能送审");
   }
-  const cats = await listCategories();
-  if (work.draft.categoryId) {
-    const cat = cats.find((c) => c.id === work.draft.categoryId);
-    if (!cat || cat.status !== "启用") return fail("category", "所选分类已停用，请改选");
-  }
-  const tags = await listTags();
-  const badTag = work.draft.tagIds.find((tid) => tags.find((t) => t.id === tid)?.status !== "启用");
-  if (badTag) return fail("tag", "有标签已停用，请改选");
+  const taxonomyError = await invalidTaxonomy(work.draft);
+  if (taxonomyError) return taxonomyError;
   const words = await listWords();
   const text = [work.draft.title, work.draft.summary, stripHtml(work.draft.body)].join("\n");
   const hits = scanContent(text, words);
@@ -252,6 +244,18 @@ export async function submitWork(actor: Actor, id: string): Promise<Result<Work>
   await audit(actor, "送审", work.code, work.draft.title);
   emit();
   return ok(work);
+}
+
+async function invalidTaxonomy(snap: Snapshot): Promise<Err | null> {
+  if (snap.categoryId) {
+    const cats = await listCategories();
+    const cat = cats.find((c) => c.id === snap.categoryId);
+    if (!cat || cat.status !== "启用") return fail("category", "所选栏目已停用，请改选");
+  }
+  const nodes = await listNodes();
+  const bad = (snap.nodeIds || []).find((id) => nodes.find((n) => n.id === id)?.status !== "启用");
+  if (bad) return fail("node", "有知识节点已停用或尚未批准，请改选");
+  return null;
 }
 
 function validateForSubmit(work: Work): string | null {
@@ -321,6 +325,8 @@ export async function publishWork(actor: Actor, id: string): Promise<Result<Work
   const authors = await listAuthors();
   const author = authors.find((a) => a.id === work.authorId);
   if (!author || author.signatureStatus !== "可用") return fail("author", "署名已暂停，不能公开");
+  const taxonomyError = await invalidTaxonomy(work.candidate);
+  if (taxonomyError) return taxonomyError;
   work.published = cloneSnap(work.candidate);
   work.publishStatus = "已公开";
   work.publishedAt = nowIso();
@@ -494,44 +500,37 @@ function snapshotUses(s: Snapshot | null, id: string): boolean {
   return s.coverId === id || s.videoId === id || s.galleryIds.includes(id);
 }
 
-export async function saveCategory(actor: Actor, input: { id?: string; name: string; parentId: string }): Promise<Result<Category>> {
+export async function saveCategory(actor: Actor, input: { id?: string; name: string; order?: number }): Promise<Result<Category>> {
   const denied = assertPerm(actor, "taxonomy.manage");
   if (denied) return denied;
   const name = input.name.trim();
-  if (!name) return fail("name", "分类名称不能为空");
-  if (name.length > 80) return fail("name", "分类名称不能超过 80 字");
+  if (!name) return fail("name", "栏目名称不能为空");
+  if (name.length > 80) return fail("name", "栏目名称不能超过 80 字");
   const all = await listCategories();
-  if (input.parentId && input.id && createsCycle(all, input.id, input.parentId)) return fail("cycle", "不能把分类移动到自身或后代下面");
-  const siblings = all.filter((c) => c.parentId === input.parentId && c.id !== input.id && c.status !== "已归档");
-  if (siblings.some((c) => c.name === name)) return fail("dup", "同一级下已有同名分类");
-  const row: Category = input.id
-    ? { ...(all.find((c) => c.id === input.id) as Category), name, parentId: input.parentId }
-    : { id: uid("c"), name, parentId: input.parentId, order: siblings.length, status: "启用" };
+  const siblings = all.filter((c) => c.id !== input.id && c.status !== "已归档");
+  if (siblings.some((c) => c.name === name)) return fail("dup", "已有同名栏目");
+  const prev = input.id ? all.find((c) => c.id === input.id) : undefined;
+  if (input.id && !prev) return fail("missing", "栏目不存在");
+  const row: Category = prev
+    ? { ...prev, name, parentId: "", order: input.order ?? prev.order }
+    : { id: uid("c"), name, parentId: "", order: input.order ?? siblings.length, status: "启用" };
   await putOne("categories", row);
-  await audit(actor, input.id ? "修改分类" : "新建分类", name, "");
+  await syncColumnNode(row, prev?.name);
+  await audit(actor, input.id ? "修改栏目" : "新建栏目", name, "同步图谱栏目节点");
   emit();
   return ok(row);
-}
-
-function createsCycle(all: Category[], id: string, parentId: string): boolean {
-  let cur = parentId;
-  const seen = new Set<string>();
-  while (cur) {
-    if (cur === id || seen.has(cur)) return true;
-    seen.add(cur);
-    cur = all.find((c) => c.id === cur)?.parentId || "";
-  }
-  return false;
 }
 
 export async function setCategoryStatus(actor: Actor, id: string, status: "启用" | "停用"): Promise<Result<Category>> {
   const denied = assertPerm(actor, "taxonomy.manage");
   if (denied) return denied;
   const row = await getOne<Category>("categories", id);
-  if (!row) return fail("missing", "分类不存在");
+  if (!row) return fail("missing", "栏目不存在");
   row.status = status;
+  row.parentId = "";
   await putOne("categories", row);
-  await audit(actor, status === "停用" ? "停用分类" : "启用分类", row.name, "不撤下已有作品");
+  await syncColumnNode(row);
+  await audit(actor, status === "停用" ? "停用栏目" : "启用栏目", row.name, "不撤下已有作品");
   emit();
   return ok(row);
 }
@@ -541,14 +540,16 @@ export async function archiveCategory(actor: Actor, id: string): Promise<Result<
   if (denied) return denied;
   const all = await listCategories();
   const row = all.find((c) => c.id === id);
-  if (!row) return fail("missing", "分类不存在");
-  if (all.some((c) => c.parentId === id && c.status !== "已归档")) return fail("child", "有子分类，不能删除");
+  if (!row) return fail("missing", "栏目不存在");
   const works = await listWorks();
   const used = works.some((w) => [w.draft, w.candidate, w.published].some((s) => s?.categoryId === id) && w.publishStatus !== "已撤下");
-  if (used) return fail("ref", "仍有稿件挂在此分类下，不能删除");
+  if (used) return fail("ref", "仍有稿件挂在此栏目下，不能删除");
+  if (await columnNodeInUse(id)) return fail("ref", "对应的图谱节点仍有关系，请先在知识图谱里去掉关系");
   row.status = "已归档";
+  row.parentId = "";
   await putOne("categories", row);
-  await audit(actor, "归档分类", row.name, "不物理删除");
+  await syncColumnNode(row);
+  await audit(actor, "归档栏目", row.name, "不物理删除");
   emit();
   return ok(row);
 }
@@ -874,23 +875,29 @@ export async function resetDemo(actor: Actor): Promise<Result<void>> {
   return ok(undefined);
 }
 
+const DUMP_STORES = ["works", "materials", "categories", "tags", "relations", "collections", "grants", "authors", "applications", "sources", "audits", "words", "keywords", "nodes", "edges", "nodeTypes", "relTypes"] as const;
+
 export async function exportData(): Promise<string> {
   const dump: Record<string, unknown> = {};
-  const names = ["works", "materials", "categories", "tags", "relations", "collections", "grants", "authors", "applications", "sources", "audits", "words", "keywords"] as const;
-  for (const name of names) dump[name] = await getAll(name);
-  return JSON.stringify({ version: 1, exportedAt: nowIso(), ...dump }, null, 2);
+  for (const name of DUMP_STORES) dump[name] = await getAll(name);
+  return JSON.stringify({ version: 2, exportedAt: nowIso(), ...dump }, null, 2);
 }
 
 export async function importData(actor: Actor, json: string): Promise<Result<void>> {
   const denied = assertPerm(actor, "system.reset");
   if (denied) return denied;
-  const data = JSON.parse(json) as Record<string, { id: string }[]>;
+  let data: Record<string, { id: string }[]>;
+  try {
+    data = JSON.parse(json) as Record<string, { id: string }[]>;
+  } catch {
+    return fail("json", "文件不是有效的 JSON");
+  }
   await clearDatabase();
-  const names = ["works", "materials", "categories", "tags", "relations", "collections", "grants", "authors", "applications", "sources", "audits", "words", "keywords"] as const;
-  for (const name of names) {
+  for (const name of DUMP_STORES) {
     for (const row of data[name] || []) await putOne(name, row);
   }
   await putOne("meta", { id: "seeded", value: true });
+  await migrateGraph();
   emit();
   return ok(undefined);
 }
