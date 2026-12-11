@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>【晓艾】内容管理系统_需求规格说明书_V1.0.1</title><style>:root{--sb:300px;--accent:#2f6fde;--ink:#1f2d3d;--muted:#5b6b7c;--line:#e3e8ef;--bg:#f7f9fc;--tbd:#e8710a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;color:var(--ink);background:#fff;font:15px/1.75 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC","WenQuanYi Micro Hei",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sb);background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:20}
+.sb-head{padding:16px 14px 8px;border-bottom:1px solid var(--line)}
+.sb-title{font-weight:600;font-size:14px;line-height:1.5;margin-bottom:10px}
+.search{position:relative}
+#q{width:100%;padding:7px 10px;border:1px solid #cfd8e3;border-radius:6px;font:inherit;font-size:13px;background:#fff;outline:none}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,222,.15)}
+#qinfo{display:block;font-size:12px;color:var(--muted);min-height:18px;margin-top:4px}
+.sb-tools{display:flex;gap:6px}
+.sb-tools button{flex:1;font:inherit;font-size:12px;padding:3px 0;border:1px solid #cfd8e3;background:#fff;border-radius:4px;cursor:pointer;color:var(--muted)}
+.sb-tools button:hover{color:var(--accent);border-color:var(--accent)}
+#toc{overflow-y:auto;flex:1;padding:8px 6px 40px;font-size:13px}
+#toc ul{list-style:none;margin:0;padding:0}
+#toc ul ul{padding-left:14px}
+#toc li.collapsed>ul{display:none}
+#toc .ti{display:flex;align-items:flex-start}
+#toc .tg{width:16px;flex:none;cursor:pointer;color:#8a99aa;font-size:10px;line-height:26px;text-align:center;user-select:none}
+#toc li.has-kids>.ti>.tg::before{content:"▾"}
+#toc li.has-kids.collapsed>.ti>.tg::before{content:"▸"}
+#toc a{display:block;flex:1;padding:3px 6px;border-radius:4px;color:#334;text-decoration:none;line-height:1.5}
+#toc li[data-lvl="1"]>.ti>a{font-weight:600}
+#toc a:hover{background:#eaf0f8}
+#toc a.active{background:#e1ebfc;color:var(--accent);font-weight:600}
+#toc li.hidden{display:none}
+#main{margin-left:var(--sb);padding:32px 48px 80px}
+#content{max-width:940px;margin:0 auto}
+.doc-title{font-size:28px;line-height:1.4;margin:0 0 16px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.frontmatter{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:12px 16px;font-size:13.5px;color:#3b4a5a;margin-bottom:28px}
+.fm-row{padding:2px 0}
+h1,h2,h3,h4{position:relative;line-height:1.45;color:var(--ink)}
+#content h1:not(.doc-title){font-size:24px;margin:48px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h2{font-size:20px;margin:36px 0 12px}
+h3{font-size:17px;margin:28px 0 10px;color:#24364a}
+h4{font-size:15px}
+.anchor{margin-left:8px;color:#b4c0cd;text-decoration:none;font-weight:400;opacity:0;transition:opacity .15s}
+h1:hover .anchor,h2:hover .anchor,h3:hover .anchor,.anchor:focus{opacity:1}
+.anchor:hover{color:var(--accent)}
+p{margin:8px 0}
+ul,ol{margin:6px 0;padding-left:26px}
+li{margin:3px 0}
+strong{font-weight:600;color:#17263a}
+a{color:var(--accent)}
+a{word-break:break-all}
+.note{background:#f3f7ff;border-radius:6px;padding:8px 12px;margin:12px 0}
+.note strong:first-child{color:var(--accent)}
+.sublabel{margin-top:14px}
+.sublabel strong{display:inline-block;border-left:3px solid var(--accent);padding-left:8px;font-size:15px}
+.meta{font-size:14px;color:var(--muted)}
+.meta.rel strong{color:var(--muted)}
+.tbd{display:inline-block;background:#fff3e6;color:var(--tbd);border:1px solid #f6c48f;border-radius:4px;padding:0 5px;margin:0 2px;font-size:.88em;line-height:1.55;font-weight:600;white-space:nowrap}
+.tbl-wrap{overflow:auto;max-height:80vh;margin:12px 0 16px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+th:last-child,td:last-child{border-right:0}
+tbody tr:last-child td{border-bottom:0}
+thead th{position:sticky;top:0;background:#e9eff7;font-weight:600;z-index:1;white-space:nowrap}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:hover td{background:#eef4fd}
+table:not(.kv) td:first-child{white-space:nowrap}
+table.kv td:first-child{width:22%;min-width:110px;font-weight:600;color:#2a3b4f}
+mark.hit{background:#ffe58f;color:inherit;padding:0 1px;border-radius:2px}
+mark.hit.cur{background:#ffb84d}
+#toTop{position:fixed;right:24px;bottom:28px;width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toTop.show{opacity:1;pointer-events:auto}
+#menuBtn{display:none;position:fixed;top:10px;left:10px;z-index:40;border:1px solid #cfd8e3;background:#fff;border-radius:6px;padding:6px 10px;font:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+#overlay{display:none}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .25s;width:min(86vw,320px);box-shadow:2px 0 16px rgba(0,0,0,.15)}
+  body.drawer #sidebar{transform:none}
+  body.drawer #overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:15}
+  #menuBtn{display:block}
+  .sb-head{padding-top:56px}
+  html{scroll-padding-top:60px}
+  #main{margin-left:0;padding:56px 16px 60px}
+  .doc-title{font-size:22px}
+  #content h1:not(.doc-title){font-size:20px}
+  h2{font-size:18px} h3{font-size:16px}
+  table{font-size:13px} thead th{white-space:normal}
+  .tbl-wrap table:not(.kv){min-width:560px}
+}
+@media print{
+  #sidebar,#menuBtn,#overlay,#toTop{display:none!important}
+  #main{margin:0;padding:0}
+  #content{max-width:none}
+  body{font-size:11pt}
+  .tbl-wrap{overflow:visible;max-height:none;border:0}
+  thead th{position:static}
+  table{border:1px solid #999}
+  h1,h2,h3{page-break-after:avoid}
+  tr{page-break-inside:avoid}
+  .anchor{display:none}
+  a{color:inherit;text-decoration:none}
+  mark.hit{background:none}
+}
+</style></head>
+<body>
+<button id="menuBtn" aria-label="打开目录">☰ 目录</button>
+<div id="overlay"></div>
+<aside id="sidebar">
+  <div class="sb-head"><div class="sb-title">【晓艾】内容管理系统_需求规格说明书_V1.0.1</div>
+  <div class="search"><input id="q" type="search" placeholder="搜索标题或正文…" autocomplete="off"><span id="qinfo"></span></div>
+  <div class="sb-tools"><button id="expandAll">全部展开</button><button id="collapseAll">全部收起</button></div></div>
+  <nav id="toc"><ul><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-1">1. 项目概述</a></div><ul><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-1-1">1.1 产品定位</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-1-2">1.2 本次范围</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-1-3">1.3 模块构成</a></div></li></ul></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-2">2. 产品结构</a></div></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-3">3. 产品版本范围（各功能详细差异见详细功能需求）</a></div></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-4">4. 内容安全与合规依据</a></div><ul><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-4-1">4.1 内容要求</a></div></li></ul></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-5">5. 阅读说明</a></div></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-6">6. 后台内容管理（内容运营）</a></div><ul><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-1">6.1 后台通用规则</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-2">6.2 作品编辑通用规则</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-2-1">6.2.1 作品类型、版本与署名</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-2-2">6.2.2 阅读渠道与分发范围</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-2-3">6.2.3 分类与标签选择</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-2-4">6.2.4 正文挂载</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-2-5">6.2.5 送审检查与冻结</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-2-6">6.2.6 公开、撤下与恢复</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-3">6.3 文章管理</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-3-1">6.3.1 文章列表与版本记录</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-3-2">6.3.2 文章编辑与送审</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-3-3">6.3.3 公众号同步与分发</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-4">6.4 图文笔记管理</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-4-1">6.4.1 笔记列表</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-4-2">6.4.2 笔记编辑与图集编排</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-5">6.5 视频管理</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-5-1">6.5.1 视频列表</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-5-2">6.5.2 视频编辑与主视频</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-6">6.6 内容审核</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-6-1">6.6.1 审核列表</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-6-2">6.6.2 冻结版详情</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-6-3">6.6.3 批准、退回与补记原因</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-6-4">6.6.4 全屏快审</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-6-5">6.6.5 通过并公开</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-7">6.7 素材管理中心</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-7-1">6.7.1 素材列表与详情</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-7-2">6.7.2 备用上传与稿内上传</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-7-3">6.7.3 归入素材库</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-7-4">6.7.4 素材选用、文件夹、换件与归档</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-8">6.8 内容分类</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-8-1">6.8.1 分类树与引用</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-8-2">6.8.2 新建、改名、移动、调序与停用</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-8-3">6.8.3 迁移与删除</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-9">6.9 内容标签</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-9-1">6.9.1 词表维护</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-9-2">6.9.2 标签关系</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-9-3">6.9.3 同义合并</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-10">6.10 合集管理</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-10-1">6.10.1 合集列表与资料</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-10-2">6.10.2 目录编排与发布</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-10-3">6.10.3 撤回合集</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-10-4">6.10.4 资格名单</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-6-11">6.11 创作者管理</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-11-1">6.11.1 作者列表</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-11-2">6.11.2 个人创作者激活审批</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-11-3">6.11.3 企业作者与认证</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-6-11-4">6.11.4 来源账号与授权搬运</a></div></li></ul></li></ul></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-7">7. 小程序内容页面</a></div><ul><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-1">7.1 内容页面通用规则</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-2">7.2 首页内容目录（P01）</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-3">7.3 视频（P02）</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-4">7.4 笔记目录（P03）</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-5">7.5 内容详情（P06）</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-7-5-1">7.5.1 正文与阅读来源</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-7-5-2">7.5.2 挂载卡片</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-7-5-3">7.5.3 健康声明</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-6">7.6 作者主页（P10）</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-7">7.7 搜索（P12）</a></div><ul><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-7-7-1">7.7.1 关键词下拉</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-7-7-2">7.7.2 搜索结果</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-7-7-3">7.7.3 最近搜索</a></div></li><li data-lvl="3"><div class="ti"><span class="tg"></span><a href="#sec-7-7-4">7.7.4 搜索关键词配置</a></div></li></ul></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-8">7.8 合集观看（P22）</a></div></li><li data-lvl="2"><div class="ti"><span class="tg"></span><a href="#sec-7-9">7.9 个人创作者激活与用户投稿（二期-默认关闭）</a></div></li></ul></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-8">8. 通用异常与状态</a></div></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-9">9. 验收要点</a></div></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-10">10. 待确认问题</a></div></li><li data-lvl="1"><div class="ti"><span class="tg"></span><a href="#sec-11">11. 关联附件表</a></div></li></ul></nav>
+</aside>
+<main id="main"><article id="content">
+<h1 class="doc-title" id="top">【晓艾】内容管理系统_需求规格说明书_V1.0.1</h1>
+<div class="frontmatter"><div class="fm-row">文档版本： V1.0.1</div><div class="fm-row">文档状态： 需求评审稿</div><div class="fm-row">需求范围： 后台内容管理系统（内容运营）及小程序内容相关页面</div><div class="fm-row">编写依据： 晓艾产品文档站 <a href="https://xiaoai-docs.vercel.app/" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/</a> 内容管理系统相关章节</div><div class="fm-row">本文字段表描述管理员或用户在页面上看到、填写或选择的内容，不作为数据库字段设计。</div><div class="fm-row">文中<span class="tbd">「待确认」</span>表示文档站未给出结论，或不同章节说法不一致，具体规则须由业务方确认；确认前按文档站写明的保守做法执行。</div></div>
+<h1 id="sec-1">1. 项目概述<a class="anchor" href="#sec-1" aria-label="链接到本节">#</a></h1>
+<h2 id="sec-1-1">1.1 产品定位<a class="anchor" href="#sec-1-1" aria-label="链接到本节">#</a></h2>
+<p>晓艾是以艾灸为切入点的养生生活方式平台；内容管理系统（以下简称 CMS）负责图文、笔记、视频三类作品的素材、编辑、审核、发布、撤下与分发，并维护分类、标签、合集、作者和搜索。系统负责内容版本、分发和访问校验，不处理交易、合集收费或挂载目标的业务履约。</p>
+<p>管理员可在后台完成以下主要操作：</p>
+<ul><li>
+上传图片、视频素材，处理就绪后按需归入素材库，供其他稿件复用。
+</li><li>
+编写图文、笔记、视频，设置分类、标签、阅读渠道、分发范围和正文挂载，然后送审。
+</li><li>
+在内容审核中批准或退回冻结版本；审核与发布分权，具备双权限的岗位可「通过并公开」。
+</li><li>
+发布、换版、整篇撤下作品；普通公开图文可同步到微信公众号。
+</li><li>
+维护栏目树、标签词表与知识关系、合集目录与观看资格、作者署名与企业认证、第三方来源授权。
+</li></ul>
+<p>用户可在小程序内完成以下主要操作：</p>
+<ul><li>
+从首页栏目、视频、笔记目录、搜索、作者主页或分享进入，阅读当前公开的作品。
+</li><li>
+获得合集资格后按顺序观看合集，确认完成并跨设备恢复进度。
+</li></ul>
+<h2 id="sec-1-2">1.2 本次范围<a class="anchor" href="#sec-1-2" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>范围</th><th>说明</th></tr></thead><tbody>
+<tr><td>系统管理后台 · 内容运营</td><td>本文详细设计范围：素材管理中心、文章管理、图文笔记管理、视频管理、内容审核、合集管理、创作者管理、内容分类、内容标签，共 9 个菜单页</td></tr>
+<tr><td>小程序内容页面</td><td>本文详细设计范围：首页（P01）、视频（P02）、笔记目录（P03）、内容详情（P06）、作者主页（P10）、搜索（P12）、合集观看（P22）</td></tr>
+<tr><td>内容安全与风控（X05）</td><td>不在本文详细设计范围内；本文只写 CMS 送审时的表述检查和详情页健康声明，词库与声明的后台维护由 X05 配合</td></tr>
+<tr><td>员工权限（M04）</td><td>不在本文详细设计范围内；岗位、授权范围、登录会话由 M04 配合，本文只写 CMS 动作所需的权限</td></tr>
+<tr><td>媒体存储与处理</td><td>不在本文详细设计范围内；文件存放、缩略图和播放版生成由阿里云 OSS 与媒体处理服务配合（拟接入方案）</td></tr>
+<tr><td>门店、商品、工具</td><td>不在本文详细设计范围内；挂载卡片点击后的预约、购买、工具使用由对应系统承接</td></tr>
+</tbody></table></div>
+<h2 id="sec-1-3">1.3 模块构成<a class="anchor" href="#sec-1-3" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class=""><thead><tr><th>模块</th><th>功能</th><th>边界</th></tr></thead><tbody>
+<tr><td>C01 素材库</td><td>备用素材上传、稿内引用、授权归库</td><td>上传不等于就绪；引用不等于收入公用库</td></tr>
+<tr><td>C02 分类</td><td>栏目树和当前归属；迁移、删除与历史保留</td><td>多分类、父栏目能否挂稿、何时必填<span class="tbd">待确认</span></td></tr>
+<tr><td>C03 标签与知识关系</td><td>规范词、同义合并和词间知识关系</td><td>不是话题运营；关系不自动给稿件加词</td></tr>
+<tr><td>C04 合集</td><td>编排发布、观看资格、按序访问和进度恢复</td><td>挂载不授予资格；独立阅读不记进度；不做售卖</td></tr>
+<tr><td>C05 内容编审与发布</td><td>三类稿件集中审核、发布、换版和撤下</td><td>快审是同页全屏模式；投稿、署名与后台授权分开</td></tr>
+<tr><td>C07 图文与公众号</td><td>外发任务及小程序正文来源选择</td><td>只有普通公开图文可外发；受理回执不是阅读地址</td></tr>
+<tr><td>C09 作者与认证</td><td>个人创作者、企业认证、署名及来源授权</td><td>本人有效签署且资料获批才激活；管理员不得代签</td></tr>
+<tr><td>C10 搜索</td><td>固定顺序的配置词下拉与基础作品查询</td><td>只查本渠道普通公开版；不依赖推荐或独立搜索集群</td></tr>
+</tbody></table></div>
+<p>C06（单篇售卖与授权）、C08（话题、推荐与互动）已退役，只保留旧书签，不建设。</p>
+<h1 id="sec-2">2. 产品结构<a class="anchor" href="#sec-2" aria-label="链接到本节">#</a></h1>
+<ul><li>
+<strong>系统管理后台 · 内容运营</strong>
+<ul><li>
+素材管理中心：素材列表与详情、备用上传、上传与处理、归入素材库、文件夹、换件、归档
+</li><li>
+文章管理：文章列表、编辑与送审、公开与撤下、公众号分发
+</li><li>
+图文笔记管理：笔记列表、编辑与图集编排、公开与撤下
+</li><li>
+视频管理：视频列表、编辑与主视频、公开与撤下
+</li><li>
+内容审核：审核列表、冻结版详情、批准／退回／补记原因、全屏快审、通过并公开
+</li><li>
+合集管理：合集列表与资料、目录编排与发布、撤回、资格名单
+</li><li>
+创作者管理：作者列表、个人创作者激活审批、企业作者与认证、来源账号与授权搬运
+</li><li>
+内容分类：分类树、改树与停用、迁移与删除
+</li><li>
+内容标签：词表、标签关系、同义合并、编稿选词
+</li></ul>
+</li><li>
+<strong>顾客小程序 · 内容与发现</strong>
+<ul><li>
+P01 首页：栏目分栏、作品目录、搜索入口
+</li><li>
+P02 视频：公开视频流
+</li><li>
+P03 笔记目录：按标签浏览公开笔记
+</li><li>
+P06 内容详情：图文／笔记／视频正文、挂载卡片、健康声明
+</li><li>
+P10 作者主页：公开资料、视频与非视频分栏
+</li><li>
+P12 搜索：关键词下拉、搜索结果、最近搜索
+</li><li>
+P22 合集观看：资格校验、按序目录、完成确认
+</li></ul>
+</li><li>
+<strong>关联系统（配合）</strong>
+<ul><li>
+X05 内容安全与风控：表述检查、健康声明
+</li><li>
+M04 员工权限：岗位与授权范围
+</li><li>
+OSS 与媒体处理：文件存储、衍生物生成
+</li><li>
+门店／商品／工具：挂载目标
+</li></ul>
+</li></ul>
+<h1 id="sec-3">3. 产品版本范围（各功能详细差异见详细功能需求）<a class="anchor" href="#sec-3" aria-label="链接到本节">#</a></h1>
+<div class="tbl-wrap"><table class=""><thead><tr><th>模块</th><th>一期</th><th>二期</th></tr></thead><tbody>
+<tr><td>后台编辑、送审、审核、发布、撤下（图文／笔记／视频）</td><td>支持；只接收获授权后台岗位供稿</td><td>沿用</td></tr>
+<tr><td>素材库（上传、处理、归池、归档）</td><td>支持</td><td>沿用</td></tr>
+<tr><td>分类、标签</td><td>支持；数量与必填门槛<span class="tbd">待确认</span></td><td>沿用</td></tr>
+<tr><td>合集</td><td>支持；后台指定会员授予资格，图文、笔记显式确认完成</td><td>沿用</td></tr>
+<tr><td>视频合集</td><td>默认关闭；真机完播验真开关开启前不得发布含视频的合集</td><td>开关开启后开放</td></tr>
+<tr><td>公众号同步</td><td>支持普通公开图文；未获外发授权时不开放真实外发</td><td>沿用</td></tr>
+<tr><td>作者署名、企业认证、来源授权与搬运</td><td>支持</td><td>沿用</td></tr>
+<tr><td>个人创作者本人激活、本人投稿</td><td>暂不支持（默认关闭）</td><td>内容二期方向；入口与启用条件另行评审</td></tr>
+<tr><td>自助企业认证</td><td>暂不支持</td><td>暂不规划</td></tr>
+<tr><td>话题、点赞、收藏、关注、评论等互动</td><td>暂不支持</td><td>无规格；不因一期未做而自动纳入二期</td></tr>
+<tr><td>单篇或合集付费、试读</td><td>暂不支持</td><td>暂不规划</td></tr>
+<tr><td>首页运营位</td><td>暂不配置；首页按固定编排</td><td>获批后由 X03 承接</td></tr>
+</tbody></table></div>
+<h1 id="sec-4">4. 内容安全与合规依据<a class="anchor" href="#sec-4" aria-label="链接到本节">#</a></h1>
+<div class="tbl-wrap"><table class=""><thead><tr><th>内容</th><th>依据</th><th>产品要求</th></tr></thead><tbody>
+<tr><td>医疗与广告表述</td><td>D11 资质与合规、D13 数据口径、内容安全与风控；X05 内容安全与风控</td><td>全站严禁疾病诊断、疗效承诺与处方指导表述；送审强制经过三级词库扫描（block 阻断、review 提示、mask 掩码）；检查服务不可用时阻断级送审不放行</td></tr>
+<tr><td>健康声明</td><td>D11；X05 健康声明版本</td><td>内容详情须展示当前生效版本的健康科普声明（内容仅作养生参考，不替代诊疗）；文案与版本由内容负责人与法务确定</td></tr>
+<tr><td>素材与转载授权</td><td>D02 内容责任；合规与风险</td><td>素材、转载内容须有可回查的授权；无授权证据不归公用池、不搬运；站内使用许可不自动允许外发</td></tr>
+<tr><td>编审分权</td><td>D02</td><td>编辑送审冻结候选 → 审核岗审批（禁止自审）→ 发布岗切换生效版本，三权分离</td></tr>
+</tbody></table></div>
+<h2 id="sec-4-1">4.1 内容要求<a class="anchor" href="#sec-4-1" aria-label="链接到本节">#</a></h2>
+<ul><li>
+表述检查是审核辅助，不替代人工审核结论；未命中词库不等于合规。
+</li><li>
+block 级词条规范化长度须 ≥ 2 个字符，避免误伤「艾」「灸」「火」「寒」等专业词。
+</li><li>
+首批医疗与广告词库、健康声明 V1 须经法务与内容负责人审定后上线（<span class="tbd">待确认</span>）。
+</li><li>
+第三方导入作品须保留原作者、来源链接、取得时间和授权证据。
+</li></ul>
+<h1 id="sec-5">5. 阅读说明<a class="anchor" href="#sec-5" aria-label="链接到本节">#</a></h1>
+<ol start="1"><li>
+每个功能先给出页面字段表，再给出功能注释、需求描述（或展示规则）、版本差异及关联功能；核心业务流程放在相应功能章节。
+</li><li>
+流程中的箭头表示操作或状态的先后顺序；「冻结版」「当前候选」「当前公开版」等词按 6.2.1 的定义理解。
+</li><li>
+「一期」指内容一期上线范围，「二期」指内容二期方向；二期沿用未明确调整的一期能力。标注「默认关闭」的能力，其入口、接口、后台任务和回调均不开放。
+</li><li>
+「建议值／默认基线／<span class="tbd">待确认」</span>是文档站给出的评审建议或未定事项，不是已确认的业务规则；数量、排序、权限等未确定时，不得把建议值直接视为验收通过标准。
+</li><li>
+页面字段是产品交互和展示字段，不是数据库设计；所有权限以服务端每次核验为准，菜单隐藏不作为授权依据。
+</li></ol>
+<h1 id="sec-6">6. 后台内容管理（内容运营）<a class="anchor" href="#sec-6" aria-label="链接到本节">#</a></h1>
+<h2 id="sec-6-1">6.1 后台通用规则<a class="anchor" href="#sec-6-1" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>菜单入口</td><td>系统管理后台 → 内容运营，共 9 个菜单页：素材管理中心（新增入口）、文章管理、视频管理、图文笔记管理、内容审核、合集管理（无原型）、创作者管理、内容分类、内容标签</td></tr>
+<tr><td>列表</td><td>高密度表格，默认每页 20 行，可选 50 或 100 行；编号、名称、操作列不可被列偏好隐藏</td></tr>
+<tr><td>筛选</td><td>查询文本默认空，下拉默认「全部」，日期默认不限，多条件取交集；提交筛选、切换范围或改页大小后回到第一页；「重置」恢复默认值</td></tr>
+<tr><td>常用视图</td><td>可保存个人常用视图；敏感搜索值不写入 URL 或常用视图</td></tr>
+<tr><td>键盘</td><td>J/K 切换焦点行，Enter 展开右侧详情抽屉</td></tr>
+<tr><td>批量操作</td><td>仅页面写明支持批量动作时，才展示首列复选框与批量操作栏；批量结果逐条回显成功数与失败原因</td></tr>
+<tr><td>详情抽屉</td><td>记录详情、多字段新增或编辑、引用反查、历史轨迹统一用右侧抽屉（标准宽或加宽），分四区：详情与状态流转、关联与上下游引用、受控扩展字段、只读审计轨迹</td></tr>
+<tr><td>状态反馈</td><td>加载中、初始无数据、筛选无匹配、读取失败、会话过期、无权限分别提示；读取失败或权限受限不得显示为空数据</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>定义内容运营 9 个菜单页共用的列表、筛选、抽屉、反馈与权限规则；只补充逐页规格未写明的交互，不新增业务权限。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>权限：</strong>管理员能做什么取决于岗位授权，不取决于称呼；岗位、授权范围和入口由 M04 管理；每次查看、提交、导出和下载时，服务端重新核验当前员工、应用、主体和动作；无权入口前端不渲染，深链、接口、批量项、导出仍逐次核验；未列明的范围、字段和动作默认拒绝；完整岗位矩阵<span class="tbd">待确认</span>。
+</li><li>
+<strong>分权：</strong>送审、审核、发布、撤下分属不同权限；仅有审核权不得发布，仅有发布权不得作审核决定；不得审核本人提交或本人署名的稿件；署名不授予后台权限。
+</li><li>
+<strong>冲突：</strong>所有可变记录的修改都带修订号；修订号不一致时提示 409 版本冲突，在抽屉顶部展示他人的最新改动对比，不静默覆盖。
+</li><li>
+<strong>防重：</strong>超时后先查询本次结果再重试；送审、审核决定、原因、发布流水、分发任务均不得重复记录。
+</li><li>
+<strong>未保存：</strong>抽屉内有未保存修改时，关闭或切换行弹出放弃确认。
+</li><li>
+<strong>媒体：</strong>媒体与私有凭证只走短期授权预览，不返回原件直链、上传凭证或长期裸链。
+</li><li>
+<strong>历史：</strong>页面上没有硬删除；撤下、停用、归档只停止新的使用，历史与冻结快照保留。
+</li><li>
+<strong>性能：</strong>后台复杂筛选列表 P95 ≤ 800 ms、P99 ≤ 1500 ms；单页上限 100 行；超过 2,000 行的导出转为受控异步导出任务（平台默认基线）。
+</li><li>
+<strong>审计：</strong>内容编审、发布、素材处置、资格变更记入业务审计，在线保留 ≥ 5 年（含冷归档合计 ≥ 7 年），不得修改或删除；内容安全审核记录保留 1 年；运行日志脱敏保留 180 天，不记录签名地址或密钥。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<p class="meta rel"><strong>关联功能：</strong>M04 员工权限；6.2 作品编辑通用规则</p>
+<h2 id="sec-6-2">6.2 作品编辑通用规则<a class="anchor" href="#sec-6-2" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-2-1">6.2.1 作品类型、版本与署名<a class="anchor" href="#sec-6-2-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>作品类型</td><td>图文、笔记、视频三类；由入口（「新建文章／新建笔记／新建视频」）确定，不需手填；已有冻结版后不可变更</td></tr>
+<tr><td>署名作者</td><td>搜索单选，初始为空；首次保存唯一必填项；须为本主体有权使用、已获准且未暂停的作者；有冻结版后只读，从原版带入</td></tr>
+<tr><td>工作稿</td><td>唯一可编辑的版本；仅保存不替换候选版或公开版；草稿可不完整</td></tr>
+<tr><td>当前候选</td><td>送审时冻结的版本；新送审替换旧候选，被替换的待审版标为「已关闭」</td></tr>
+<tr><td>当前公开版</td><td>读者可读的唯一版本；首版未公开时读者不可读</td></tr>
+<tr><td>另起修订</td><td>退回后、已公开后均可另起工作版；读者仍读原公开版</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>定义三类作品的版本结构与署名规则，保证编辑、审核、公开各看各的版本；不承载作者档案维护（见 6.11）。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>结构：</strong>一篇作品下有工作稿、当前候选、当前公开版及历史版本；归属、署名、实际操作人分别记录；一期作品归属由服务端固定为平台运营主体，被署名不等于有编辑权。
+</li><li>
+<strong>规则：</strong>冻结版（送审快照、已发布版本）不提供编辑入口，修改须另起修订；保存时检查是否仍为当前修订，版本过期时先展示当前稿、候选与差异，不覆盖。
+</li><li>
+<strong>状态：</strong>例如 V1 已公开时，V2 无论处于保存、送审、退回或仅获批准，读者均读 V1；V2 公开后一次切换标题、正文、封面和挂载。
+</li><li>
+<strong>异常：</strong>未选署名不可首次保存；选择已暂停的署名时拒绝并提示。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-2-2">6.2.2 阅读渠道与分发范围<a class="anchor" href="#sec-6-2-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>阅读渠道</td><td>多选；只能选有权且已正式启用的阅读端；新稿不默认全选；送审前至少选 1 个；一期可选渠道清单<span class="tbd">待确认</span></td></tr>
+<tr><td>分发范围</td><td>单选：「公开目录」或「仅合集内」；未明确时须确认其一后才可送审</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>决定作品可从哪些阅读端、以何种方式被读到；不承载合集资格授予（见 6.10.4）。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>公开目录作品可从普通列表、搜索、作者页、独立分享打开，独立阅读不记合集进度；仅合集内作品不进入普通入口，不提供独立详情或媒体直链，不同步公众号，只能经合集资格与顺序校验后阅读。
+</li><li>
+<strong>状态：</strong>作品改为仅合集内并上线后，旧普通链接、搜索、作者作品列表、公众号入口均不再提供该版。
+</li><li>
+<strong>异常：</strong>未选渠道或范围时不可送审，并定位到对应字段。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<p class="meta rel"><strong>关联功能：</strong>6.10 合集管理；7.8 合集观看</p>
+<h3 id="sec-6-2-3">6.2.3 分类与标签选择<a class="anchor" href="#sec-6-2-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>分类</td><td>分类树选择；只能选已有且可用的节点，不得在稿内新建分类；数量、父节点能否挂稿、何时必填<span class="tbd">待确认</span></td></tr>
+<tr><td>标签</td><td>规范词搜索多选，新稿默认空；输入现名或旧名都可选到规范词；不得在稿内建词；数量门槛<span class="tbd">待确认</span></td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>编辑从已有分类与启用标签中选择，用于栏目浏览与搜索；不承载分类树与词表维护（见 6.8、6.9）。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>标签按别名归一、规范词去重，不自动添加上位词，界面展示去重后的已选数量和失效项；送审时复核已选分类和标签，选中已停用项时定位到失效项。
+</li><li>
+<strong>规则（<span class="tbd">待确认</span>）：</strong>决策页写明一期定稿基线为单主分类必填加 0–2 个辅助分类、仅末级叶节点可挂稿、送审必选；标签草稿 0–10 个、送审与发布 1–5 个，别名归一后计数，上位词和相关词不计入配额，后台保留配额上下限配置项；编辑页写明「建议，未定前不阻断」；确认前只检查已选项有效，不以数量拒稿，不展示正式上限。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<p class="meta rel"><strong>关联功能：</strong>6.8 内容分类；6.9 内容标签</p>
+<h3 id="sec-6-2-4">6.2.4 正文挂载<a class="anchor" href="#sec-6-2-4" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>挂载类型</td><td>下拉；限门店 POI、门店团单、商品、合集、工具五类；服务项目与穴位不在范围内</td></tr>
+<tr><td>挂载目标</td><td>按类型搜索单选；须有权、可用且有授权；不得填任意链接；工具只能选已登记且启用的入口</td></tr>
+<tr><td>显示顺序</td><td>拖动或上移下移；新条目追加到末尾</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>在作品正文中按顺序添加跳转入口，可以不挂载；不承载目标的预约、购买与工具业务，不把作品收录进合集，也不授予合集资格。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>同一版本内同类型、同目标不得重复；送审时冻结目标与顺序，公开前再次校验。
+</li><li>
+<strong>状态：</strong>公开后目标失效，只隐藏对应入口，不撤正文。
+</li><li>
+<strong>规则（<span class="tbd">待确认</span>）：</strong>门店团单在缺少权威团单目录时不开放，不得以验券流水或服务编号替代。
+</li><li>
+<strong>异常：</strong>重复挂载时拒绝并提示。
+</li></ol>
+<p class="meta ver">版本差异：一期支持（门店团单类型<span class="tbd">待确认</span>）；二期沿用。</p>
+<p class="meta rel"><strong>关联功能：</strong>7.5.2 挂载卡片</p>
+<h3 id="sec-6-2-5">6.2.5 送审检查与冻结<a class="anchor" href="#sec-6-2-5" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>送审</td><td>在工作稿上点击「送审」，无新增输入；缺项回到编辑表补齐</td></tr>
+<tr><td>检查项</td><td>类型必填字段、署名、渠道、分发范围、素材（就绪且有引用权）、已选分类和标签、挂载、适用的导入或外发许可</td></tr>
+<tr><td>表述检查</td><td>按 X05 三级词库扫描标题、摘要、正文、图注</td></tr>
+<tr><td>送审预览</td><td>展示冻结前预检、拟送版本与引用快照</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>把合规的工作稿冻结为当前候选，交内容审核处理；不改变已公开版，不代替人工审核。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>流程：</strong>点击「送审」→ 必填与引用检查 → 表述检查 → 冻结正文与引用 → 替换当前候选（旧待审版标「已关闭」）→ 进入内容审核待审列表。
+</li><li>
+<strong>规则：</strong>命中阻断级（block）时不可送审，返回命中片段并定位到字段，不进入待审队列；只命中提示级（review）时允许送审，由审核员判断；掩码级（mask）只用于第三方导入的参考摘要等非正文场景，不暗中修改正式正文。
+</li><li>
+<strong>规则：</strong>表述检查服务异常或超时时不放行送审；保存草稿不受影响。
+</li><li>
+<strong>状态：</strong>首次送审后读者仍不可见；重复提交不重复记录。
+</li><li>
+<strong>异常：</strong>缺标题、有效正文、就绪封面，或主视频仍在处理中时，定位到对应字段并保留工作稿。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<p class="meta rel"><strong>关联功能：</strong>6.6 内容审核；第 4 章 内容安全与合规依据</p>
+<h3 id="sec-6-2-6">6.2.6 公开、撤下与恢复<a class="anchor" href="#sec-6-2-6" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>公开</td><td>在当前已批准候选上点击「公开」，0 项输入；仅发布岗可操作</td></tr>
+<tr><td>撤下</td><td>有生效版时可用；「撤下原因」多行文本，初始空，提交时必填；仅撤下岗可操作</td></tr>
+<tr><td>恢复</td><td>另起修订，重新送审、审核、发布</td></tr>
+<tr><td>确认页</td><td>公开前只读复核；撤下前只读提示受影响入口及「恢复须另起版本」</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>把已批准候选切换为站内公开版，或整篇撤下作品；不承载审核决定，不在确认时修改字段。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>只能公开当前已通过的候选；复核版本及修订号、署名未暂停、分类归属基线、分类标签、渠道、范围、素材与播放、挂载、适用授权；同一次提交中切换公开版、记录发布流水、登记后续分发（如公众号）。
+</li><li>
+<strong>规则：</strong>撤下关闭全部站内读者入口，关闭当前待审候选，已批准候选失效，保留历史；旧请求、缓存、索引、公众号回执均不得使作品重新公开；没有硬删除。
+</li><li>
+<strong>规则：</strong>恢复不得从历史版本直接恢复，也不得沿用原审批直接发布。
+</li><li>
+<strong>状态：</strong>内容从草稿经检查、审核、发布进入读者端后，须可秒级撤回，并同步熔断关联运营位。
+</li><li>
+<strong>异常：</strong>公开失败时保留原公开版；分类基线过期时提示重载并重新送审；需改字段时另版送审。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<p class="meta flow">对应业务流程：</p>
+<div class="tbl-wrap"><table class=""><thead><tr><th>当前状态</th><th>动作</th><th>权限</th><th>结果</th></tr></thead><tbody>
+<tr><td>工作稿</td><td>保存</td><td>编辑</td><td>工作稿更新；候选与公开版不变</td></tr>
+<tr><td>工作稿</td><td>送审</td><td>编辑</td><td>冻结为当前候选（待审）；旧待审版「已关闭」</td></tr>
+<tr><td>待审</td><td>批准</td><td>审核岗（非本人提交、非本人署名）</td><td>已通过；读者所见不变</td></tr>
+<tr><td>待审</td><td>退回</td><td>审核岗</td><td>已退回；修改须另起修订</td></tr>
+<tr><td>待审</td><td>通过并公开</td><td>审核＋发布双权限</td><td>已通过并公开；任一步失败全部不生效</td></tr>
+<tr><td>已通过</td><td>公开</td><td>发布岗</td><td>切换为当前公开版；记发布流水</td></tr>
+<tr><td>已公开</td><td>整篇撤下</td><td>撤下岗（填原因）</td><td>全部读者入口关闭；候选关闭或失效</td></tr>
+<tr><td>已撤下</td><td>另起修订 → 送审 → 审核 → 公开</td><td>编辑、审核岗、发布岗</td><td>新的公开版</td></tr>
+</tbody></table></div>
+<h2 id="sec-6-3">6.3 文章管理<a class="anchor" href="#sec-6-3" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-3-1">6.3.1 文章列表与版本记录<a class="anchor" href="#sec-6-3-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>主列表</td><td>封面、标题、署名作者、归属主体、当前分类、审核状态、站内发布状态、公开时间、公众号状态、操作</td></tr>
+<tr><td>筛选</td><td>标题、作者、主体、分类、审核状态、站内发布状态</td></tr>
+<tr><td>版本记录</td><td>版本、用途／状态、标题、分发范围、经办人、时间、操作；标出当前工作版、候选版、公开版，历史按版本号从新到旧</td></tr>
+<tr><td>发布流水</td><td>时间、动作、版本、操作人、撤下原因；按时间倒序</td></tr>
+<tr><td>挂载子表</td><td>显示顺序、挂载类型、挂载目标、可用状态、操作</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>集中查看图文作品、版本与发布流水，并进入编辑、送审、公开、撤下；不承载审核决定。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+「全部」只含当前岗位有权查看的数据；筛选变化时回到第一页。
+</li><li>
+一篇一行；标题、封面依次取工作稿、候选、公开版、最近历史版，并注明来源；都没有时展示「未命名」。
+</li><li>
+审核状态与站内发布状态分开展示；从未送审展示「未送审」；「已通过」不等于「已公开」。
+</li><li>
+「去审核」只对有审核查看权的岗位展示，且只定位到指定版本。
+</li><li>
+后台预览不产生读者可读链接。
+</li><li>
+无数据提示「新建」；筛选无匹配提示「清筛选」。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用；笔记、视频列表规则相同，表头见 6.4、6.5。</p>
+<h3 id="sec-6-3-2">6.3.2 文章编辑与送审<a class="anchor" href="#sec-6-3-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>署名作者</td><td>必填；规则见 6.2.1</td></tr>
+<tr><td>标题</td><td>必填；去首尾空白后非空；≤ 160 字</td></tr>
+<tr><td>摘要</td><td>选填；勾选「同步公众号」时送审必填，不得只填空白</td></tr>
+<tr><td>正文</td><td>必填；结构化编辑器，至少一段有效内容；插图从库中选或稿内上传，须就绪且可用</td></tr>
+<tr><td>封面</td><td>必填；须就绪，且有相应用途和引用权</td></tr>
+<tr><td>分类、标签</td><td>规则见 6.2.3</td></tr>
+<tr><td>阅读渠道、分发范围</td><td>必填；规则见 6.2.2</td></tr>
+<tr><td>同步公众号</td><td>复选框；仅普通公开图文展示，规则见 6.3.3</td></tr>
+<tr><td>挂载</td><td>每条 3 项，规则见 6.2.4</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>编写图文作品并送审，基础字段 9 项；不承载公众号外发的执行与结果（见 6.3.3）。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>送审须齐全 6 项：署名作者、标题、正文、封面、阅读渠道、分发范围；勾选同步公众号时另须摘要非空、正文可转换、正文及素材获准外发。
+</li><li>
+<strong>异常：</strong>缺任一必填项不可送审并定位字段；勾选同步但摘要为空时提示缺项。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<p class="meta rel"><strong>关联功能：</strong>6.2 作品编辑通用规则；6.7 素材管理中心</p>
+<h3 id="sec-6-3-3">6.3.3 公众号同步与分发<a class="anchor" href="#sec-6-3-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>同步公众号</td><td>普通公开图文的新稿默认勾选，可取消；勾选不是外发授权，也不是发布命令</td></tr>
+<tr><td>公众号分发区</td><td>版本详情中展示；「刷新」「重试」两个操作</td></tr>
+<tr><td>同步状态</td><td>pending 处理中（含已受理但未取得最终链接）、published 已核实本版正式地址、failed 失败、withdrawn 已撤回</td></tr>
+<tr><td>正式地址</td><td>由系统写入，只读；未取得时为空</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>图文站内公开后，按版本把文章外发到微信公众号；不承载笔记、视频外发，不保证站外文章随站内撤下即时消失。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>切换到「仅合集内」时清除并禁用该选项并说明原因；同一工作稿切回公开后可自行勾选；修订不覆盖已保存的选择；未选定范围时不预先启动任务；笔记和视频没有此项，直接传入标志也不建任务。
+</li><li>
+<strong>流程：</strong>站内公开且已勾选、获准外发 → 创建异步外发任务 → 受理（pending）→ 核实本版正式地址（published）或失败（failed）；保存、送审、退回、仅批准都不触发；站内发布不等待外发结果。
+</li><li>
+<strong>规则：</strong>正式地址须核对公众号账号、版本、发布包中的条目位置（不默认取首条）；不得手填、拼接，不得用受理号、预览地址或其他版本地址替代。
+</li><li>
+<strong>规则：</strong>重试只针对当前合规、可重试的同版任务，沿用原任务，不重复发文；结果不明时先查询原任务。
+</li><li>
+<strong>状态：</strong>V1 已同步后公开 V2，V2 同步失败时不回退到 V1 外链；同版重试成功后只用 V2 实际地址。
+</li><li>
+<strong>撤下：</strong>站内撤下或改为仅合集内后，平台任何入口都不再返回公众号地址；默认基线为站内撤下同步失效外发任务，并生成人工站外核销提醒；提醒对象、处理人、时限<span class="tbd">待确认</span>。
+</li><li>
+<strong>异常：</strong>未获外发授权时不开放真实外发；使用哪个公众号账号、重试上限、告警接收人<span class="tbd">待确认</span>。
+</li></ol>
+<p class="meta ver">版本差异：一期支持（真实外发以获得授权为前提）；二期沿用。</p>
+<p class="meta rel"><strong>关联功能：</strong>7.5.1 正文与阅读来源</p>
+<p class="meta flow">对应业务流程：站内公开 → 建外发任务（pending）→ 核实本版地址（published）／失败（failed）→ 同版重试；站内撤下 → 任务失效（withdrawn）→ 人工站外核销提醒。</p>
+<h2 id="sec-6-4">6.4 图文笔记管理<a class="anchor" href="#sec-6-4" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-4-1">6.4.1 笔记列表<a class="anchor" href="#sec-6-4-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>主列表</td><td>封面、标题、作品编号、署名作者、归属主体、当前分类、图集张数、审核状态、站内发布状态、公开时间、操作</td></tr>
+<tr><td>筛选</td><td>作品编号、作者、主体、分类、审核状态、站内发布状态</td></tr>
+<tr><td>版本记录</td><td>同 6.3.1，另展示图集张数</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>集中查看笔记作品及版本；展示规则同 6.3.1；不承载公众号同步。</p>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-4-2">6.4.2 笔记编辑与图集编排<a class="anchor" href="#sec-6-4-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>署名作者</td><td>必填</td></tr>
+<tr><td>标题</td><td>必填</td></tr>
+<tr><td>正文</td><td>选填；可为空，但不能代替图集</td></tr>
+<tr><td>图集及顺序</td><td>必填；多图选择或上传，可拖动排序；至少一张有权使用的就绪图；默认按加入顺序</td></tr>
+<tr><td>封面</td><td>必填；单选或取首图，送审前须确认实际封面</td></tr>
+<tr><td>分类、标签、阅读渠道、分发范围、挂载</td><td>规则见 6.2</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>以图集为主体编写笔记并送审；只在站内展示，不同步公众号，不单篇售卖。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>送审须齐全 6 项：署名作者、标题、图集及顺序、封面、阅读渠道、分发范围；每张就绪图片可单独归入素材库，归库不改变本稿图序。
+</li><li>
+<strong>状态：</strong>重排后的 V2 只送审或仅获批准时，读者仍看 V1 的图序。
+</li><li>
+<strong>异常：</strong>图集中有一张失败或越权的图片时，标到具体项并保留顺序。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-6-5">6.5 视频管理<a class="anchor" href="#sec-6-5" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-5-1">6.5.1 视频列表<a class="anchor" href="#sec-6-5-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>主列表</td><td>封面、标题、署名作者、归属主体、视频处理状态、时长、审核状态、站内发布状态、公开时间、操作</td></tr>
+<tr><td>筛选</td><td>作者、主体、审核状态、站内发布状态、视频处理状态</td></tr>
+<tr><td>版本记录</td><td>同 6.3.1，另展示主视频处理状态</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>集中查看视频作品及版本；展示规则同 6.3.1。</p>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-5-2">6.5.2 视频编辑与主视频<a class="anchor" href="#sec-6-5-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>署名作者、标题</td><td>必填</td></tr>
+<tr><td>简介</td><td>选填</td></tr>
+<tr><td>封面</td><td>必填；须明确选择可用的就绪图片，不得以处理中的预览代替</td></tr>
+<tr><td>主视频</td><td>必填；从库中选或稿内上传；须有引用权、处理完成且可播放；不得填外链</td></tr>
+<tr><td>时长、处理状态、分辨率</td><td>由处理结果给出，只读；不得自填</td></tr>
+<tr><td>分类、标签、阅读渠道、分发范围、挂载</td><td>规则见 6.2</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>编写视频作品并送审；只在站内播放，不承载公众号同步、试读、定价或购买。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>送审须齐全 6 项：署名作者、标题、封面、主视频、阅读渠道、分发范围。
+</li><li>
+<strong>状态：</strong>公开时同时切换本版的播放资源、封面和挂载。
+</li><li>
+<strong>异常：</strong>主视频处理中或不可播放时不可送审，文案与挂载保留。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-6-6">6.6 内容审核<a class="anchor" href="#sec-6-6" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-6-1">6.6.1 审核列表<a class="anchor" href="#sec-6-6-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>审核状态</td><td>默认「待审」；可选已通过、已退回、已关闭、全部</td></tr>
+<tr><td>内容类型</td><td>图文、笔记、视频</td></tr>
+<tr><td>标题或稿件编号</td><td>文本</td></tr>
+<tr><td>署名作者、归属主体</td><td>筛选</td></tr>
+<tr><td>送审日期区间</td><td>起日不得晚于止日；按后台时区，具体时区<span class="tbd">待确认</span></td></tr>
+<tr><td>来源</td><td>用户投稿正式启用后才展示</td></tr>
+<tr><td>列表列</td><td>送审时间、标题、稿件编号、内容类型、署名作者、归属主体、冻结版本、送审人、审核状态、操作</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>图文、笔记、视频的冻结版统一进入唯一的「内容审核」菜单；不建工单，不承载分派、认领、转交、优先级、处理时限或批量决定。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+默认按送审时间从新到旧；同一冻结版只展示一行；不列出未送审的工作稿。
+</li><li>
+只命中提示级（review）表述的稿件强制标记「表述待核」，不得批量快速通过，须逐篇打开核对；X05 页面另写「置顶标红」，与按送审时间排序的口径<span class="tbd">待确认</span>。
+</li><li>
+无待审时提示「暂无待审」；查询失败展示可重试提示，不当作空结果；无审核查看权时拒绝访问。
+</li></ol>
+<p class="meta ver">版本差异：一期支持；「来源」筛选随二期用户投稿启用。</p>
+<h3 id="sec-6-6-2">6.6.2 冻结版详情<a class="anchor" href="#sec-6-6-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>入口</td><td>审核列表「查看详情」，或稿件页「去审核」（只定位指定版本）</td></tr>
+<tr><td>通用信息</td><td>类型、标题、封面、署名、归属、送审人与时间、分类标签、挂载顺序、阅读渠道、分发范围、审核状态、站内发布状态、权限或依赖失效提示</td></tr>
+<tr><td>图文</td><td>另展示摘要、正文、公众号选项</td></tr>
+<tr><td>视频</td><td>另展示简介、处理状态；可授权试播</td></tr>
+<tr><td>笔记</td><td>另展示正文、完整图集顺序、实际封面</td></tr>
+<tr><td>表述命中</td><td>高亮提示级命中位置</td></tr>
+<tr><td>审核记录</td><td>时间、动作、经办人、原因或补记</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>只读展示冻结版的内容、素材、挂载与分发条件，供审核员判断；不承载编辑。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+预览不生成读者入口；未就绪或无权素材不返回可读地址，也不因审核访问而归入素材库。
+</li><li>
+无审核查看权时，不得借链接打开详情。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-6-3">6.6.3 批准、退回与补记原因<a class="anchor" href="#sec-6-6-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>批准</td><td>0 项输入；结果「已通过」，不公开</td></tr>
+<tr><td>退回</td><td>「退回原因」多行文本，默认空，可留空；结果「已退回」</td></tr>
+<tr><td>补记退回原因</td><td>多行文本；提交补记时去空白后须非空</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>审核岗对当前待审候选作出决定；不承载公开（见 6.2.6、6.6.5）。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>权限：</strong>只能处理当前待审候选且修订匹配；不得审核本人提交或本人署名的稿件。
+</li><li>
+<strong>规则：</strong>两种决定都不改变读者所见版本；退回保留冻结内容，修改须另起修订并重新送审；结论不可修改；并发时只允许第一个符合条件的决定生效。
+</li><li>
+<strong>规则：</strong>补记只记在原已退回的版本上，保留原结论、原意见、补记人和时间；即使另一版已送审，也不写到新候选上。
+</li><li>
+<strong>异常：</strong>自审或审核本人署名稿时拒绝；两人同时审同一版本只生效一次。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-6-4">6.6.4 全屏快审<a class="anchor" href="#sec-6-6-4" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>入口</td><td>待审列表「快审」；内容审核页的独立全屏模式，不另设菜单</td></tr>
+<tr><td>范围</td><td>当前筛选和排序下、本账号有权审核的待审候选，不限于当前分页</td></tr>
+<tr><td>起点</td><td>有选中行时从该行开始，否则从第一条开始</td></tr>
+<tr><td>↑ ／ ↓</td><td>切换上一条或下一条；只浏览，不改变状态</td></tr>
+<tr><td>←</td><td>打开退回确认，使用同一个可选原因表单</td></tr>
+<tr><td>→</td><td>触发「通过并公开」；仅双权限且可操作时生效，不替代仅审核岗的「批准」按钮</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>一屏处理一个版本，用键盘快速逐条审核；不承载批量决定。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>成功后进入下一条；「通过并公开」须两步都成功才前进；失败或提交中不切换对象。
+</li><li>
+<strong>交互：</strong>焦点在输入框、图集、播放器、输入法组合状态或弹层上时，快捷键不触发；长按不重复提交；所有动作都有可聚焦按钮。
+</li><li>
+<strong>状态：</strong>退出后恢复列表的筛选、排序、分页、滚动位置和行焦点。
+</li><li>
+<strong>异常：</strong>没有可处理项时提示原因，不进入空的全屏。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-6-5">6.6.5 通过并公开<a class="anchor" href="#sec-6-6-5" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>操作</td><td>0 项输入</td></tr>
+<tr><td>确认信息</td><td>只读展示目标版、当前公开版、渠道、分发范围、公众号选项（如有）</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>同一主体同时具备审核权与发布权的岗位，一次完成批准和公开；不放宽自审限制。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>权限：</strong>仅有审核权的岗位执行时拒绝。
+</li><li>
+<strong>规则：</strong>审核条件与公开条件分别校验、分别留痕；任一步失败时不留下批准记录、发布流水或公众号任务。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-6-7">6.7 素材管理中心<a class="anchor" href="#sec-6-7" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-7-1">6.7.1 素材列表与详情<a class="anchor" href="#sec-6-7-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>主列表</td><td>预览、库内标题、库、素材夹、类型、来源入口、处理状态、入池状态、当前引用概况、操作</td></tr>
+<tr><td>筛选</td><td>库、文件夹、标题、类型、来源、处理状态</td></tr>
+<tr><td>处理状态</td><td>「已收到待核验」「处理中」「就绪」「失败」「已归档」</td></tr>
+<tr><td>入池状态</td><td>「未入池」「已入池」</td></tr>
+<tr><td>引用明细</td><td>引用对象、对象类型、版本或资料状态、使用位置、是否当前生效</td></tr>
+<tr><td>衍生物明细</td><td>衍生物种类、处理状态、宽高／时长、失败说明</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>查看素材池、引用与衍生物，供跨稿复用；不承载头像、私有认证材料与用户投稿附件。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+无权的库不出现；能查看某库不代表可向其归池、移夹或归档。
+</li><li>
+预览用授权的短时衍生物地址，不展示原件路径、上传凭证或长期裸链。
+</li><li>
+媒体处理区、引用明细无记录时分别展示空态。
+</li><li>
+素材类型为图片、视频；术语表另写「音频等」，是否包含音频<span class="tbd">待确认</span>。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-7-2">6.7.2 备用上传与稿内上传<a class="anchor" href="#sec-6-7-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>目标库</td><td>备用上传时必填，库单选，须有写权限；从具体库进入时回填</td></tr>
+<tr><td>文件</td><td>每次上传必填；可选择或拖放；格式与大小上限<span class="tbd">待确认</span>，不采用原型数值</td></tr>
+<tr><td>稿内上传</td><td>在封面、插图、图集、主视频位置或合集封面选择器中上传；归属由来源工作稿确定，不另填库；按位置限制文件类型</td></tr>
+<tr><td>上传与处理列表</td><td>文件名、库或来源稿、类型、上传进度、处理状态、入池状态、失败提示、操作</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>不建稿也可上传备用图片或视频，或在稿内直接上传；上传完成只代表已收到文件，不代表就绪。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>流程：</strong>上传 → 已收到待核验 → 处理中（验证原件、生成缩略图、封面帧、播放版本）→ 就绪／失败。
+</li><li>
+<strong>规则：</strong>原件不可覆盖；来源入口、文件名、大小、校验值由系统采集；稿内上传的新文件先附于本稿，不自动归池、发布，未归池前只在来源稿内可用。
+</li><li>
+<strong>规则：</strong>处理中的素材不可送审、不可归池，不得以处理中的预览代替就绪素材。
+</li><li>
+<strong>异常：</strong>中断时先查原上传会话，能续传则续传；暂态失败可对原素材重试；格式或校验值不符须换文件；重复回调只登记一次。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-7-3">6.7.3 归入素材库<a class="anchor" href="#sec-6-7-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>库内标题</td><td>必填；可预填文件名</td></tr>
+<tr><td>素材夹</td><td>选填；默认根目录</td></tr>
+<tr><td>来源与版权证明</td><td>必填；来源稿不等于版权凭据</td></tr>
+<tr><td>复用范围</td><td>必填</td></tr>
+<tr><td>替代文本</td><td>图片选填，建议填写描述画面的文字</td></tr>
+<tr><td>图注</td><td>图片选填</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>把就绪素材收入指定库，供有权岗位跨稿检索与引用；不自动授权超出当前库范围的复用。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>权限：</strong>有平台库写权限才能归入平台库；仅有品牌授权时只能归入本品牌库（品牌库一期是否启用<span class="tbd">待确认</span>）。
+</li><li>
+<strong>规则：</strong>核验来源、用途、归属、就绪状态、库写权限、复用许可；原件与素材标识不变；重复归池不复制，不改变归属；归池后即使暂无引用，也不被当作临时附件回收。
+</li><li>
+<strong>异常：</strong>无授权证据不得归入公用池；归池失败保留来源稿与附件，提示补资料或核对权限。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-7-4">6.7.4 素材选用、文件夹、换件与归档<a class="anchor" href="#sec-6-7-4" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>素材选择器</td><td>预览、库内标题、库、素材夹、类型、操作；结果固定为就绪且已入池；类型由引用位置限定</td></tr>
+<tr><td>文件夹名称</td><td>新建或改名时必填；去空白后非空；同一父夹下唯一；≤ 80 字</td></tr>
+<tr><td>目标父夹</td><td>新建或移动时必填；须在同一库内且可写</td></tr>
+<tr><td>替换</td><td>工作稿或合集编辑中的「替换」，复用选用或上传字段</td></tr>
+<tr><td>归档</td><td>0 项输入；归档前只读展示引用影响</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>编稿时从库中选用素材，并组织文件夹、替换引用、停止新选用；不承载物理删除。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>选择器只列有权、用途匹配、已就绪且已归池的记录；稿件保存素材标识，不保存文件名或临时地址；查重只在当前管理员已有使用权的范围内提示；跨库、裸编号、查重或换文件夹都不得绕过权限。
+</li><li>
+<strong>规则：</strong>移动文件夹不得选自身或后代，不得跨库；移动素材不改变来源或已有引用，不得用于转移归属。
+</li><li>
+<strong>规则：</strong>换件新建引用，不覆盖原素材；现有公开版继续用原件，相应发布完成后才切换。
+</li><li>
+<strong>规则：</strong>归档前检查全部当前生效引用（含合集封面），仍在使用时拒绝；归档后不再供新选，保留历史引用，不删除存储对象；没有未经确认的文件夹批量清空入口。
+</li><li>
+<strong>隔离：</strong>头像、私有认证材料、用户投稿附件不进入素材管理中心、选择器或归池流程；甲品牌不得通过详情、裸编号、查重或改文件夹读取乙品牌素材。
+</li><li>
+<strong>异常：</strong>同父夹重名或移动形成循环时拒绝；失败时不泄露预览或查重数据。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-6-8">6.8 内容分类<a class="anchor" href="#sec-6-8" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-8-1">6.8.1 分类树与引用<a class="anchor" href="#sec-6-8-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>主分类树表</td><td>分类名称（树形）、当前路径、同级顺序、状态、直属子类数、操作</td></tr>
+<tr><td>筛选</td><td>父级、状态；默认展示全部非归档节点</td></tr>
+<tr><td>节点侧栏</td><td>当前路径、状态、子节点数、引用数</td></tr>
+<tr><td>分类引用</td><td>工作稿、当前公开、历史三类分开列出；历史表展示冻结版本、当时的分类路径、冻结时间</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>浏览图文、笔记、视频共用的多级栏目树并查看引用；层级不限于两级；不承载稿件内容查阅。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+引用详情不得突破稿件内容的查阅权限。
+</li><li>
+历史引用展示当时的路径，不随树变化。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-8-2">6.8.2 新建、改名、移动、调序与停用<a class="anchor" href="#sec-6-8-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>分类名称</td><td>新建或改名时必填；去首尾空白后非空；≤ 80 字；在目标同级（含顶级）唯一</td></tr>
+<tr><td>父级分类</td><td>新建或移动时确定；不得选自身或后代</td></tr>
+<tr><td>同级顺序</td><td>由控件确定；新建默认 0</td></tr>
+<tr><td>停用／启用</td><td>按行确认；0 项输入；确认时只读展示所选节点及其子节点</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>内容运营维护栏目树；只改树，不改作品编号、正文、发布状态或节点编号。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>移动时整棵子树随之移动；新建节点默认启用；若最终规定仅末级可挂稿，已被作品直接引用的节点在新增子类前须先迁移。
+</li><li>
+<strong>停用：</strong>不自动停用、启用或删除子树；停用后不供新选，旧稿回显停用标记，重新送审时须改选；不因停用撤下已有作品。
+</li><li>
+<strong>展示：</strong>公开导航只展示自身及全部祖先都启用的节点；停用父栏不改变子栏状态，但整条子树从公开树隐藏。
+</li><li>
+<strong>异常：</strong>互设父级形成循环时拒绝。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-8-3">6.8.3 迁移与删除<a class="anchor" href="#sec-6-8-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>影响预览</td><td>点「迁移」或「删除」后展示直属子节点、工作稿、当前公开作品的归属与数量；历史引用单独列出</td></tr>
+<tr><td>接收分类</td><td>逐项或统一迁移时必选；须已启用、符合归类规则、不在删除范围内、不是来源节点</td></tr>
+<tr><td>新父级</td><td>随删除一起安排子节点时，每个子节点 1 项</td></tr>
+<tr><td>删除</td><td>无子节点和当前挂载时 0 项；删除即归档，不物理删除，不需填写密码或原因</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>处理节点下的子节点与当前归属后，迁移或归档节点；不承载级联删除。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>区分必须处理的项目与仅留痕的历史，不得静默清空归属；公开作品立即更新导航归属，不重新发布正文；工作稿按迁移结果保存，不改变冻结快照；采用多选时只替换来源节点并去重。
+</li><li>
+<strong>规则：</strong>剩余迁移与删除一起成功或一起失败；只有历史引用时不阻止归档。
+</li><li>
+<strong>异常：</strong>预览后如有新挂载、子树变动或目标停用，确认时提示「目录或引用已变更，请重新预览」；冻结候选的归属基线过期时须复核后重新送审，不得用旧版本覆盖新归属；有子类、公开稿或草稿的节点不可直接删除。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-6-9">6.9 内容标签<a class="anchor" href="#sec-6-9" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-9-1">6.9.1 词表维护<a class="anchor" href="#sec-6-9-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>词表主列表</td><td>标准名称、别名／旧名称、顺序、状态、当前引用篇数、操作</td></tr>
+<tr><td>筛选</td><td>词名或别名、状态、关系类型、关联标签</td></tr>
+<tr><td>标准名称</td><td>必填；规范化后非空；≤ 80 字；与别名共用唯一名称空间</td></tr>
+<tr><td>选择顺序</td><td>默认 0；只影响选择器排序，不代表热度</td></tr>
+<tr><td>停用／启用</td><td>按行确认；0 项输入</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>维护规范词，供编稿选词与搜索归一；标签不是话题运营，不承载搜索关键词维护。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>按归一化结果命中并定位到规范词；别名只展示在其规范词所在行，不单独计算引用；当前引用与冻结历史分开展示。
+</li><li>
+<strong>规则：</strong>改名不换编号，原名自动保留为可搜索别名；不得自由创建别名，不得硬删除规范词。
+</li><li>
+<strong>停用：</strong>停用后不可新选，可回查旧稿与关系；送审时复核已选项并指出失效名称；停用不等于合并。
+</li><li>
+<strong>异常：</strong>名称与已有词或旧名重复时，回显已有词。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-9-2">6.9.2 标签关系<a class="anchor" href="#sec-6-9-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>主体标签</td><td>启用的规范词；从标签详情进入时锁定</td></tr>
+<tr><td>关系类型</td><td>上位词、所含词（反向视图）、相关、适用于、部位；不得自定义谓词，不建「同义」关系</td></tr>
+<tr><td>客体标签</td><td>启用的规范词；不得选自身</td></tr>
+<tr><td>关系列表</td><td>主体规范词、关系、客体规范词、查看方向、操作</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>维护标签之间的知识关系；关系变化不自动修改稿件标签。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>不允许重复关系、反向重复的「相关」或包含环；上位关系按「窄词 → 宽词」只存一次，所含词通过反查得到；「相关」只记一次；「适用于」「部位」保留录入方向。
+</li><li>
+<strong>状态：</strong>例如「艾条」设「艾灸用品」为上位词后可反向查到；稿件只选「艾条」时不自动挂上「艾灸用品」。
+</li><li>
+<strong>异常：</strong>自指、反向成环、并发形成的包含环均拒绝。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-9-3">6.9.3 同义合并<a class="anchor" href="#sec-6-9-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>来源标签、保留标准词</td><td>预览时 2 项；从来源行进入时 1 项</td></tr>
+<tr><td>合并预览</td><td>稿件：作品、引用类别、来源命中、目标命中、合并结果；别名：名称、当前规范词、合并后规范词；关系：原主体、关系、原客体、合并后关系、影响／阻挡原因</td></tr>
+<tr><td>确认合并</td><td>0 项输入；只使用最新预览</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>把来源词合并到保留的标准词，统一展示与筛选；不重新发布正文。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>预览展示两端引用稿件、同时挂两个词的稿件数、别名去向、关系变化（保留、归并、自指、成环）；存在包含环须先处理，不得暗中删除有意义的关系。
+</li><li>
+<strong>规则：</strong>确认后一次执行：旧词及别名指向目标词，重算并去重关系，移除自指；展示、筛选、工作稿选择统一归一；冻结稿保留原编号。
+</li><li>
+<strong>状态：</strong>同一稿件同时挂「艾条选购」「选购艾条」，合并后只展示和计数一次；用旧词仍能查到；历史版本保留原选择。
+</li><li>
+<strong>异常：</strong>预览过期、有阻挡项或并发合并时，须重新预览。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-6-10">6.10 合集管理<a class="anchor" href="#sec-6-10" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-10-1">6.10.1 合集列表与资料<a class="anchor" href="#sec-6-10-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>主列表</td><td>封面、标题、合集编号、责任作者、简介、发布状态、生效条目数、公开时间、操作</td></tr>
+<tr><td>筛选</td><td>标题、责任作者、发布状态（草稿／已发布／已撤回）</td></tr>
+<tr><td>责任作者</td><td>首次保存必选；限当前主体内获准的作者</td></tr>
+<tr><td>合集标题</td><td>发布前必填；去首尾空白后非空；≤ 160 字</td></tr>
+<tr><td>合集简介</td><td>选填</td></tr>
+<tr><td>合集封面</td><td>发布前必填；单张就绪且有权使用的图片；不得填外链</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>查找合集，维护资料，分别查看暂存编排与当前生效目录；不承载合集售卖，后台页面暂无原型。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+无标题展示「未命名」；无公开记录展示「—」。
+</li><li>
+资格名单只对获授权的管理员可见；无权岗位看不到操作按钮。
+</li><li>
+保存资料不能代替发布或目录变更的确认；检查失败保留输入。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-10-2">6.10.2 目录编排与发布<a class="anchor" href="#sec-6-10-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>目录作品及顺序</td><td>有序控件；草稿可为空；选择器只列有权核对且当前已发布的作品，「仅合集内」作品可选</td></tr>
+<tr><td>待生效编排／当前生效目录</td><td>顺序、作品标题、类型、作品编号、分发范围、当前可用状态、前序、操作</td></tr>
+<tr><td>目录变更预览</td><td>变更类型（新增、移出、调序）、作品、旧顺序、新顺序、当前可用状态</td></tr>
+<tr><td>发布／确认变更</td><td>0 项输入；仅合集发布岗可操作</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>编排合集目录并暂存，由发布岗确认后整体生效；不得手填前置条件。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>同一作品只能收录一次；前序只按相邻上一项推导；暂存不改变现行目录；已发布合集首次编辑时从当前生效目录开始。
+</li><li>
+<strong>规则：</strong>发布时按当前修订与条目状态重新校验，每项须有合规生效版且适用目标渠道，目录不得为空；资料与目录一次切换，失败时现行目录不变。
+</li><li>
+<strong>进度：</strong>读者按新顺序和原有进度重算下一项，不抹去已有记录；被移出的条目不能再从本合集阅读；恢复同一条目时认回原记录。
+</li><li>
+<strong>门控：</strong>视频完播验真开关（默认关闭）开启前，发布岗拦截含视频条目的合集上线；独立公开的视频不受影响。
+</li><li>
+<strong>异常：</strong>重复添加拒绝；缺封面或标题不可发布并定位字段。
+</li></ol>
+<p class="meta ver">版本差异：一期支持图文、笔记合集；含视频合集默认关闭，开关开启后开放。</p>
+<p class="meta flow">对应业务流程：新建草稿 → 维护资料 → 编排目录并暂存 → 预览差异 → 发布岗确认发布 → 已发布 → （修改目录 → 确认变更 → 重新生效）→ 撤回（已撤回）→ 重新检查目录后恢复。</p>
+<h3 id="sec-6-10-3">6.10.3 撤回合集<a class="anchor" href="#sec-6-10-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>撤回</td><td>0 项输入；仅合集发布岗可操作</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>关闭全体用户对本合集的读取与进度写入；不撤下独立公开的作品。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>保留目录、资格与进度；恢复时须重新检查目录。
+</li><li>
+<strong>状态：</strong>撤回后旧跳转只提示不可用；独立公开作品仍可读。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-10-4">6.10.4 资格名单<a class="anchor" href="#sec-6-10-4" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>资格名单</td><td>会员账号（脱敏）、资格状态、最近授予人、授予时间、撤销人、撤销时间、操作</td></tr>
+<tr><td>筛选</td><td>账户标识、资格状态</td></tr>
+<tr><td>会员账号</td><td>授予时先检索核验再单选，默认空；不得把搜索词直接当作授权对象</td></tr>
+<tr><td>重新授予／撤销</td><td>0 项输入</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>获授权的合集管理员为指定会员授予或撤销本合集观看资格（一期实施基线）；资格只影响本合集，不承载资格期限、批量导入或备注。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>重复授予不多建记录；撤销只关闭该用户在本合集的读取与完成，不清除记录；重新授予后按当前目录接续本人旧进度。
+</li><li>
+<strong>规则：</strong>资格不从挂载、其他合集、会籍、等级或付款继承；资格名单为空不代表全员可读。
+</li><li>
+<strong>异常：</strong>撤销后旧页面再次取目录、条目、媒体或提交完成均拒绝；旧请求不能恢复已撤销资格。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用；资格管理员的具体范围<span class="tbd">待确认</span>。</p>
+<h2 id="sec-6-11">6.11 创作者管理<a class="anchor" href="#sec-6-11" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-6-11-1">6.11.1 作者列表<a class="anchor" href="#sec-6-11-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>作者主列表</td><td>主页封面、公开署名、作者编号、主体类型、维护归属、创建来源、个人激活状态、企业认证状态、公开头衔、其他署名可用状态、操作</td></tr>
+<tr><td>筛选</td><td>署名、类型、创建来源、各类状态、归属</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>查询作者的公开资料、署名身份与适用状态；不承载私有资料对无权岗位的展示。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+只列已有作者档案；从未发起申请的「未激活」用户不虚列为作者。
+</li><li>
+私有认证资料、账号、签署记录、授权资料只向获准岗位展示。
+</li><li>
+不适用的状态列展示「—」；头衔只展示核准值；页面没有「新建个人作者」按钮。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-6-11-2">6.11.2 个人创作者激活审批<a class="anchor" href="#sec-6-11-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>个人激活申请列表</td><td>最近提交时间、关联用户（脱敏）、申请署名、申请来源、激活状态、签署摘要、操作</td></tr>
+<tr><td>通过</td><td>0 项输入</td></tr>
+<tr><td>退回补正</td><td>「补正原因」必填；不附私有个人资料</td></tr>
+<tr><td>代办激活</td><td>从会员档案或用户列表行菜单进入；公开署名（必填，≤ 100 字）、公开简介（选填）、主页封面（选填）；签署状态只读</td></tr>
+<tr><td>资料变更</td><td>公开署名、公开简介、主页封面；作为候选单独提交</td></tr>
+<tr><td>暂停／恢复</td><td>0 项输入；确认并留痕</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>审批岗核对关联用户、当前资料与本人有效签署后决定通过或退回；通过只表示满足投稿身份门槛，不批准作品，不授予后台权限。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>无本人有效签署不可通过；已完成的申请不可重复审批或重复建档；同一用户最多一个个人档案；留存经办人、时间、资料版本、签署引用、结论。
+</li><li>
+<strong>代办：</strong>目标用户不可另选；不得代勾、代签，不得以上传文件代替签署；资料齐全但无签署时只能保存为「待签署」；有签署时可送审；同时具备代办权与审批权时可明确选择「确认激活」；不得空建个人创作者或换绑账号。
+</li><li>
+<strong>资料变更：</strong>获批后才替换公开值；作者编号与原用户不变；待审、退回或失败时前台仍展示原已批准值；兼有编辑与审批权时可「批准并保存」。
+</li><li>
+<strong>暂停：</strong>暂停后阻止本人新稿送审与未公开稿上线；不自动撤下旧作，不撤销企业认证；恢复前复查账号归属、已批准资料、本人有效签署，条件不全时保持暂停；补正或重签不自动恢复。
+</li><li>
+<strong>异常：</strong>无签署、资料不全、关联用户不符或无审批权时审批失败并提示原因。
+</li></ol>
+<p class="meta ver">版本差异：审批、资料变更、暂停恢复一期适用于已存在的个人档案；代办激活依赖本人签署入口，二期默认关闭。</p>
+<h3 id="sec-6-11-3">6.11.3 企业作者与认证<a class="anchor" href="#sec-6-11-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>企业建档</td><td>维护归属（新建时确定）、实际企业主体（必填，须为可核验的真实企业）、公开署名（必填，≤ 100 字）、公开简介、主页封面</td></tr>
+<tr><td>其他署名编辑</td><td>只有 3 项公开资料：公开署名、公开简介、主页封面</td></tr>
+<tr><td>企业认证提交</td><td>企业与代理证明（私有材料，必填）、拟公开认证头衔（选填，≤ 40 字）</td></tr>
+<tr><td>认证决定</td><td>0 项输入；由独立认证岗决定通过或拒绝</td></tr>
+<tr><td>企业认证记录</td><td>提交时间、企业、认证状态、经办人、核验人、决定时间、操作</td></tr>
+<tr><td>暂停／恢复署名</td><td>0 项输入</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>授权运营建企业作者、维护其他署名，经办岗提交认证材料、独立认证岗核验；不承载作者自助申请企业认证。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>不得以维护归属、个人账号或集体署名代替真实企业；创建后普通编辑不可更换主体类型、归属或认证结论；保存不换作者编号、不建用户、不激活个人账号。
+</li><li>
+<strong>认证：</strong>只对企业展示认证入口；材料用私有素材，不进入公用库；只有通过后才展示核准徽标与头衔，缺证、待核、拒绝都不亮标；主体、材料或结论变化时先重新核查；认证通过不代替作品审核或个人激活。
+</li><li>
+<strong>暂停：</strong>暂停署名后阻止以该署名送审新稿或上线待发布稿；不撤旧作，不撤既有认证；与个人激活状态相互独立。
+</li><li>
+<strong>展示：</strong>核准后同一作者的主页与作品展示相同认证状态，不改变已发布版本。
+</li><li>
+<strong>异常：</strong>跨主体维护拒绝；重名署名不自动绑定账号；标识文案与材料清单<span class="tbd">待确认</span>。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用；自助企业认证不规划。</p>
+<h3 id="sec-6-11-4">6.11.4 来源账号与授权搬运<a class="anchor" href="#sec-6-11-4" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>第三方来源账号列表</td><td>平台、外部账号、归属核验状态、作品授权状态、授权期限、操作</td></tr>
+<tr><td>来源平台</td><td>白名单下拉；具体平台<span class="tbd">待确认</span></td></tr>
+<tr><td>外部账号标识</td><td>稳定账号标识，不用昵称</td></tr>
+<tr><td>账号归属证明</td><td>官方核验结果或私有证明；不收取密码或临时令牌</td></tr>
+<tr><td>作品使用授权</td><td>权利人、许可的账号或作品范围、允许用途、授权期限（有约定时必填）、授权凭证；授权生效前均必填</td></tr>
+<tr><td>辅助搬运</td><td>原作品标识（必选）、正规原文地址（必填，可从平台作品回填）</td></tr>
+<tr><td>导入／受影响作品</td><td>原作品、原作者、来源账号、取得时间、授权状态、站内稿件、站内发布状态、处置结果、操作</td></tr>
+<tr><td>处置结果</td><td>多行文本；补记处置留痕时必填</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>核验第三方账号归属、登记作品授权，在授权范围内导入外部作品为待复核工作稿；绑定不等于授权、激活或发布。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>同一平台同一账号不得重复绑定；授权范围不默认全账号或全部作品，期限不默认永久；站内使用许可不自动允许外发；平台不允许、缺证、范围不明或许可无效时不启用。
+</li><li>
+<strong>搬运：</strong>须与已核验账号、平台、作品、有效许可匹配；同平台、账号、作品去重，重复导入只返回已有工作稿，不覆盖人工编辑或公开版；保留原作者、来源链接、取得时间、授权证据；工作稿另走编审，公开前搜索不到。
+</li><li>
+<strong>撤权：</strong>授权失效时停止新增、待执行任务与未公开稿对该来源的使用，不得以该许可重试；列出受影响公开版本，由责任岗按许可停用、下架或复核，实际撤下在稿件页按权限执行；历史证据不做硬删除。
+</li><li>
+<strong>异常：</strong>已绑定但无作品授权时不可搬运；授权超范围或到期时不可取材。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用；平台白名单、凭证种类、撤回时限<span class="tbd">待确认</span>。</p>
+<h1 id="sec-7">7. 小程序内容页面<a class="anchor" href="#sec-7" aria-label="链接到本节">#</a></h1>
+<h2 id="sec-7-1">7.1 内容页面通用规则<a class="anchor" href="#sec-7-1" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>可读范围</td><td>任何入口只返回当前渠道的当前公开版；工作稿、待审版、已退回版、仅获批准版均不可读</td></tr>
+<tr><td>未登录</td><td>与登录用户看到相同的公开内容；需登录的能力（如合集资格）在目标页拦截</td></tr>
+<tr><td>分享</td><td>只携带稳定标识（内容 ID、作者 ID、合集 ID）；每次打开重新核验可读版本</td></tr>
+<tr><td>互动</td><td>一期不展示点赞、收藏、关注、评论、话题；不做个性化推荐与运营位</td></tr>
+<tr><td>页面状态</td><td>加载中展示骨架或占位；空数据展示说明；请求失败展示「重试」</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>定义 P01、P02、P03、P06、P10、P12、P22 共用的可读范围、分享与状态规则；不承载门店、商品、工具页面。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>首版未公开时不提供正文；修订稿待审、被退回或仅获批准时，仍读上一发布版；署名作者从读者入口也只能读公开版。
+</li><li>
+<strong>规则：</strong>索引、缓存、公众号任务即使滞后，读取时也须复核公开版本、分发范围与渠道；撤稿和媒体取流须实时核验，缓存命中也要复核。
+</li><li>
+<strong>媒体：</strong>封面、图集、视频清单、分片均走逐次复核的受控入口；不给读者可绕过复核的存储地址。
+</li><li>
+<strong>异常：</strong>不得把失败展示为空或 0；弱网时保留已展示内容，翻页失败可重试；迟到的旧响应直接丢弃。
+</li><li>
+<strong>性能：</strong>公开读（首页、内容详情等）P95 ≤ 300 ms、P99 ≤ 600 ms；游标分页单次 ≤ 50 条（平台默认基线）。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<p class="meta flow">对应业务流程：用旧分享依次访问「V1 已发布 → V2 待审 → V2 已发布 → 整篇撤下」，分别得到 V1、V1、V2、不可用。</p>
+<h2 id="sec-7-2">7.2 首页内容目录（P01）<a class="anchor" href="#sec-7-2" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>页面路由</td><td>pages/library/index；底栏默认启动页</td></tr>
+<tr><td>当前渠道</td><td>随小程序部署渠道确定；目录与搜索都限定本渠道公开作品</td></tr>
+<tr><td>栏目树</td><td>只含启用节点；展示名称；失效后不可继续用旧栏目请求</td></tr>
+<tr><td>选中栏目</td><td>默认「全部」；选中后请求含启用子栏目并去重的作品目录</td></tr>
+<tr><td>作品卡片</td><td>类型、标题、封面、署名；不含正文与完整媒体地址；点击进入 P06</td></tr>
+<tr><td>搜索入口</td><td>输入时由 P12 展示下拉关键词</td></tr>
+<tr><td>城市与门店数</td><td>城市偏好存本机，与门店目录共用；门店数按所选城市统计，接口失败展示「数量未知」，不展示 0</td></tr>
+<tr><td>自测入口</td><td>按本机草稿展示开始、续答或查看报告；首页不上传答案</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>展示公开内容目录、关键词搜索入口、门店目录与个人工具入口；不承载推荐位、话题或首页投放配置。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+启动后并行请求栏目树与「全部」作品第一页，任一方失败不影响另一方。
+</li><li>
+只收录可独立访问的当前已发布版；仅合集内条目、撤稿、工作稿均不出现；V2 送审期间仍展示 V1 标题与封面。
+</li><li>
+不输入关键词也能按栏目浏览；按栏目查询包含当前可见的后代节点并按作品去重；失效栏目提示重新选择，不回落为「全部」。
+</li><li>
+切分栏时重置游标；迟到的旧查询不覆盖当前分栏；下拉刷新按当前栏目重取第一页；触底加载下一页。
+</li><li>
+从详情返回保留栏目与滚动位置（本机会话内）；不得用本地缓存打开已撤正文。
+</li><li>
+换城不隐藏普通作品；搜索服务不可用时隐藏或降级提示，目录浏览仍可用。
+</li><li>
+状态：首次加载展示分栏与栏目骨架屏；空分栏展示「该分栏无作品」说明并保留其他入口；首屏失败可重试。
+</li></ol>
+<p class="meta ver">版本差异：一期支持；首页运营位获批后由 X03 承接。</p>
+<p class="meta rel"><strong>关联功能：</strong>6.8 内容分类；7.7 搜索</p>
+<h2 id="sec-7-3">7.3 视频（P02）<a class="anchor" href="#sec-7-3" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>页面路由</td><td>pages/videos/index；底栏</td></tr>
+<tr><td>视频卡片</td><td>标题、封面、作者公开署名；不含完整媒体地址</td></tr>
+<tr><td>播放资源</td><td>只在播放当前卡片时请求该版短时播放资源；过期须按同一版本重取</td></tr>
+<tr><td>播放进度</td><td>本机会话内，仅用于本页续播；不是合集完成证据，不发积分</td></tr>
+<tr><td>自动播放</td><td>遵循本机播放偏好；受系统与流量策略约束</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>展示当前渠道可独立阅读的已发布视频；不承载赞藏、话题或完播计奖。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+仅合集内、草稿、撤下、他渠道不可见的视频不出现。
+</li><li>
+上下切换时暂停上一条并重置进度；迟到的播放回调不写入新条目。
+</li><li>
+离开页面或失焦时暂停；回到前台按当前项恢复，后台时长不计为有效完播。
+</li><li>
+资源失败可重试当前项或切下一条，不得回退到历史版本文件；撤稿后重新请求播放资源失败。
+</li><li>
+点署名进入 P10；分享携带内容 ID，落地走 P06 重新核验。
+</li><li>
+清晰度切换、预加载条数、是否记住跨会话进度<span class="tbd">待确认</span>，确认前不做承诺。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-7-4">7.4 笔记目录（P03）<a class="anchor" href="#sec-7-4" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>页面路由</td><td>pages/discover/index；复用原社区路由</td></tr>
+<tr><td>标签筛选</td><td>只能选启用的公开规范词</td></tr>
+<tr><td>笔记卡片</td><td>标题、封面、署名、可见标签</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>展示后台已发布、当前渠道可独立阅读的笔记；不承载话题榜、关注、点赞或发帖入口。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+切换筛选后丢弃旧游标。
+</li><li>
+带同一标签的两篇笔记只发布一篇时，列表只出现这一篇。
+</li></ol>
+<p class="meta ver">版本差异：一期如保留该入口则支持；入口是否保留<span class="tbd">待确认</span>。</p>
+<h2 id="sec-7-5">7.5 内容详情（P06）<a class="anchor" href="#sec-7-5" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-7-5-1">7.5.1 正文与阅读来源<a class="anchor" href="#sec-7-5-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>页面路由</td><td>pages/article/index?id=内容 ID；图文、笔记、视频共用</td></tr>
+<tr><td>入口</td><td>目录、搜索、二维码、分享</td></tr>
+<tr><td>图文正文</td><td>按阅读来源读站内正文或本版公众号文章</td></tr>
+<tr><td>笔记</td><td>返回图集，始终读站内</td></tr>
+<tr><td>视频</td><td>按当前可见范围取得短时播放凭证，始终读站内</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>承接普通作品访问，正文、封面、挂载属于同一版本；不承载合集进度。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>以内容 ID 与当前渠道解析已发布版；仅合集内作品、草稿、已撤下、渠道不可见或非法 ID 均提示不可用，不下发缓存、预览、外链或媒体签名。
+</li><li>
+<strong>阅读来源：</strong>同时满足普通公开图文、在小程序中打开、外发有效、已取得本版可用地址时才打开公众号文章；其他情况与其他端都读站内正文。
+</li><li>
+<strong>异常：</strong>外链打不开时先复核当前站内版是否可读，可读则回到站内正文，否则提示不可读，不使用旧外链；撤稿后旧分享既无正文也无外链，迟到回执不恢复入口。
+</li><li>
+<strong>规则：</strong>普通阅读不算合集完成。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-7-5-2">7.5.2 挂载卡片<a class="anchor" href="#sec-7-5-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>门店 POI</td><td>进入门店详情（P07）</td></tr>
+<tr><td>门店团单</td><td>按获批规则打开或提示不可用（<span class="tbd">待确认</span>）</td></tr>
+<tr><td>商品</td><td>进入商品浏览与购买跳转（P23），不直接打开外部支付页</td></tr>
+<tr><td>合集</td><td>先进入合集说明或观看页（P22）</td></tr>
+<tr><td>工具</td><td>进入对应工具页（P08、P09、P11）</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>按作品冻结的顺序展示挂载入口；不承载目标业务。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+展示前过滤不可用目标；目标失效时只移除该卡片，不影响正文。
+</li><li>
+挂载合集不授予资格；未获资格的读者仍不能读后续条目。
+</li></ol>
+<p class="meta ver">版本差异：一期支持（门店团单<span class="tbd">待确认</span>）；二期沿用。</p>
+<h3 id="sec-7-5-3">7.5.3 健康声明<a class="anchor" href="#sec-7-5-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>健康声明</td><td>正文末尾展示当前生效版本；文案由内容负责人与法务定稿</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>在内容详情强制展示养生内容健康科普声明；不承载声明编辑（由 X05 维护）。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+声明按版本管理，已生效版本只读，修订时发布新版本；声明发布新版本后详情页展示新版本。
+</li><li>
+声明 V1 文案及覆盖页面范围<span class="tbd">待确认</span>；上线前须由法务核准。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-7-6">7.6 作者主页（P10）<a class="anchor" href="#sec-7-6" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>页面路由</td><td>pages/creator/index?id=作者 ID；从作品署名进入</td></tr>
+<tr><td>公开资料</td><td>已批准的公开署名、简介、主页封面；获准的徽标与头衔</td></tr>
+<tr><td>作品分栏</td><td>视频、非视频两个分栏，各自独立分页</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>展示作者获准公开的资料与作品；不承载关注、话题统计、认证申请或发布入口。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+先读取公开资料；主页未公开时不得枚举其作品。
+</li><li>
+只列当前渠道可独立阅读的已发布版；同一作者有一篇公开图文、一篇草稿、一个仅合集内视频时，读者只看到图文。
+</li><li>
+不公开用户账号、手机号、签署记录、经办记录、认证证据或第三方凭据。
+</li><li>
+读取失败与「暂无作品」区分展示。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h2 id="sec-7-7">7.7 搜索（P12）<a class="anchor" href="#sec-7-7" aria-label="链接到本节">#</a></h2>
+<h3 id="sec-7-7-1">7.7.1 关键词下拉<a class="anchor" href="#sec-7-7-1" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>页面路由</td><td>pages/search/index</td></tr>
+<tr><td>当前输入</td><td>默认空；与已提交搜索词分开保存；带非空搜索词进入时直接按该词查询</td></tr>
+<tr><td>关键词下拉</td><td>按渠道与当前输入返回启用、匹配的配置词，沿用配置顺序；不返回作品</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>帮助输入，点选下拉词、历史词或直接提交才执行搜索；不承载关键词重排或个性化推荐。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+中文输入法组字期间不刷新候选；清空或出现新词后丢弃迟到的下拉响应。
+</li><li>
+下拉不查作品、不写历史；无匹配或下拉失败时仍可提交原词。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-7-7-2">7.7.2 搜索结果<a class="anchor" href="#sec-7-7-2" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>搜索词</td><td>去首尾空白后非空；为空时只展示关键词与本机历史，不发起检索</td></tr>
+<tr><td>筛选</td><td>类型、分类、标签；默认未选</td></tr>
+<tr><td>结果卡片</td><td>标题、摘要、可用封面；同一作品只出一张；点击进入 P06</td></tr>
+<tr><td>门店、穴位分组</td><td>若在本页分组展示，由所属系统提供公开结果，不进入内容索引</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>查找本渠道可独立打开的当前公开作品；不承载工作稿、退回版、仅批准版和仅合集内条目。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>规则：</strong>匹配标题、摘要、署名、分类名、标签名，旧词按标签归一；按公开时间倒序、同一时间按作品编号升序，不按热度或个人行为重排；持有合集资格也不放宽普通搜索。
+</li><li>
+<strong>规则：</strong>分页游标绑定本次提交的词、筛选、渠道和适用城市；修改条件时重新查询；旧查询的迟到结果不覆盖新结果。
+</li><li>
+<strong>状态：</strong>V1 公开、V2 送审时只能搜到 V1 独有的词；改为仅合集内后普通结果不含该篇。
+</li><li>
+<strong>异常：</strong>查询失败可按原条件重试，不展示为「无结果」；翻页失败保留已有卡片；无命中可换词或清筛选。
+</li></ol>
+<p class="meta ver">版本差异：一期、二期均适用。</p>
+<h3 id="sec-7-7-3">7.7.3 最近搜索<a class="anchor" href="#sec-7-7-3" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>最近搜索</td><td>本机保存；游客与各登录用户分开；默认无历史；最多 6 条，按最近使用去重</td></tr>
+<tr><td>清除历史</td><td>只清本用户或游客在本机的记录；清空输入框不删除历史</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>在本机保存最近成功提交的非空搜索词；不上传，不跨设备同步。</p>
+<p class="sublabel"><strong>展示规则</strong></p>
+<ol start="1"><li>
+空白提交不记历史。
+</li><li>
+清除历史后重新打开历史为空，关键词下拉仍可用。
+</li><li>
+是否允许云同步、服务端查询日志留存<span class="tbd">待确认</span>。
+</li></ol>
+<p class="meta ver">版本差异：一期支持；云同步<span class="tbd">待确认</span>。</p>
+<h3 id="sec-7-7-4">7.7.4 搜索关键词配置<a class="anchor" href="#sec-7-7-4" aria-label="链接到本节">#</a></h3>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>展示渠道</td><td>必填</td></tr>
+<tr><td>词条</td><td>非空；≤ 80 字；同一渠道内不得重复</td></tr>
+<tr><td>启用状态</td><td>默认启用</td></tr>
+<tr><td>顺序</td><td>默认 0</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>维护下拉候选词的顺序与启停；与标签、作品发布、本机历史相互独立。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>权限：</strong>只有有权配置的管理员可维护；旧修订不得覆盖新配置。
+</li><li>
+<strong>规则：</strong>变更只影响下一次下拉，不改作品索引或历史。
+</li><li>
+<strong><span class="tbd">待确认</span>：</strong>一期不新增后台页面或关键词运营功能，词库变更按受控配置发布；标签页也不维护关键词；实际维护入口与岗位<span class="tbd">待确认</span>。
+</li></ol>
+<p class="meta ver">版本差异：一期按受控配置发布；后台维护页面<span class="tbd">待确认</span>。</p>
+<h2 id="sec-7-8">7.8 合集观看（P22）<a class="anchor" href="#sec-7-8" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>入口</td><td>从文章、笔记或视频挂载的合集卡进入；分享只带合集 ID</td></tr>
+<tr><td>合集说明</td><td>未获资格也可看允许公开的说明；不含条目正文</td></tr>
+<tr><td>资格状态</td><td>未登录／未开通／已开通；以服务端结论为准</td></tr>
+<tr><td>目录项</td><td>标题、类型、是否解锁、是否已完成；不含未解锁项的正文或完整播放地址</td></tr>
+<tr><td>当前进度</td><td>已完成项与下一可开始项；以服务端进度为准，跨设备一致</td></tr>
+<tr><td>完成确认</td><td>图文、笔记由读者点「确认读完」；视频须核验有效完播</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>展示有前后依赖的观看目录，按顺序解锁；不是自由点播列表，不承载普通公开内容的独立阅读进度，不涉及积分。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>结构：</strong>合集说明、目录、主按钮（开始／继续／回看已解锁）。
+</li><li>
+<strong>流程：</strong>进入 → 校验合集存在、渠道可见、会员资格 → 未登录或未开通时展示说明与登录或「尚未开通」提示 → 已开通时展示目录，首项可开始 → 完成当前项 → 服务端确认后点亮下一项。
+</li><li>
+<strong>规则：</strong>从第一项起计算连续已完成段：可回看其中仍可用的条目；下一项未完成且可用时才能打开；更后面的条目锁定；未完成前序则不可请求后项正文或播放资源。
+</li><li>
+<strong>完成：</strong>打开、停留或滚动都不算完成；按用户、合集、条目唯一记录，重复确认不多记；离线或超时先回读结果，不先解锁；不依据本地缓存解锁后项。
+</li><li>
+<strong>视频：</strong>默认基线为服务端播放会话验真，有效进度 ≥ 85%，防倍速与跳帧；拖动进度条或单个客户端结束事件不写完成；视频合集单独开通后才验收。
+</li><li>
+<strong>变化：</strong>资格撤销、目录或条目变化时，下次打开、继续播放或提交完成均复核；当前必经项撤下时提示「暂不可用」，不自动跳过，阻塞后续直到恢复可读或被移出；资格失效不删除历史完成记录。
+</li><li>
+<strong>登录：</strong>需资格时先登录，登录成功后回到本合集并重新计算资格与进度，不把登录前的本地点击记为完成。
+</li><li>
+<strong>异常：</strong>合集未发布、已撤回或不存在时提示不可用；进度回读失败展示重试；弱网提交完成展示处理中并回读进度，同键重试不多算。
+</li></ol>
+<p class="meta ver">版本差异：一期支持图文、笔记合集；视频合集默认关闭，开关开启后开放。</p>
+<p class="meta rel"><strong>关联功能：</strong>6.10 合集管理；7.5.2 挂载卡片</p>
+<p class="meta flow">对应业务流程：</p>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>读者状态</th><th>页面可以做什么</th></tr></thead><tbody>
+<tr><td>未登录或未获资格</td><td>展示允许公开的说明，提示登录或尚未开通；不下发条目正文、播放地址或可跳过顺序的入口</td></tr>
+<tr><td>已获资格、尚未开始</td><td>按发布顺序展示目录，首项可开始，其余标明先完成上一项</td></tr>
+<tr><td>观看中或再次进入</td><td>按当前会员、合集、目录重算；主按钮指向第一个未完成项</td></tr>
+<tr><td>完成当前项</td><td>图文或笔记确认读完，视频核验完播；服务端确认后点亮下一项</td></tr>
+<tr><td>资格撤销、目录或条目变化</td><td>复核后重算；必经项撤下时提示暂不可用，不自动跳过</td></tr>
+</tbody></table></div>
+<h2 id="sec-7-9">7.9 个人创作者激活与用户投稿（二期-默认关闭）<a class="anchor" href="#sec-7-9" aria-label="链接到本节">#</a></h2>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>字段</th><th>规则与说明</th></tr></thead><tbody>
+<tr><td>公开署名</td><td>必填</td></tr>
+<tr><td>公开简介、主页封面</td><td>选填</td></tr>
+<tr><td>《创作者条款》</td><td>本人签署时必勾，默认不勾；已有有效签署时以只读摘要代替</td></tr>
+<tr><td>激活状态</td><td>未激活、待签署（仅后台可见）、待审批、需补正、已激活、已暂停</td></tr>
+</tbody></table></div>
+<p class="note"><strong>功能注释：</strong>在首次投稿入口之前，本人查看状态、签署条款、提交资料、查看结论并按要求补正；激活不授予后台编审权，作品须另走编审才能公开。</p>
+<p class="sublabel"><strong>需求描述</strong></p>
+<ol start="1"><li>
+<strong>流程：</strong>未登录先登录 → 读取本账号状态 → 签署条款并提交资料 → 后台审批（6.11.2）→ 已激活后进入独立投稿入口。
+</li><li>
+<strong>规则：</strong>不得选择其他用户；不收集实名证件、手机号或住址；签署记录可回查签署用户、条款版本、时间、结果；条款更新后未提交的勾选被清除，须在原申请上重新签署；账号切换后重新读取状态。
+</li><li>
+<strong>投稿：</strong>送审与实际公开时分别核验投稿人仍激活、签署有效，以及稿件与素材许可、挂载归属；只能挂载五类中可用且归属本人账号的目标；沿用同一套内容审核，不另建工单；用户只能从独立投稿入口查看本人工作稿和处理结果。
+</li><li>
+<strong><span class="tbd">待确认</span>：</strong>投稿入口、类目许可、本人撤回、申请撤下、通知、申诉另行审批，未确认前不承诺开放。
+</li></ol>
+<p class="meta ver">版本差异：一期不开放（creator_self_apply_enabled = false）；二期方向，入口与启用条件另行评审。未启用时没有投稿入口、来源筛选或写入能力。</p>
+<h1 id="sec-8">8. 通用异常与状态<a class="anchor" href="#sec-8" aria-label="链接到本节">#</a></h1>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>场景</th><th>处理要求</th></tr></thead><tbody>
+<tr><td>无权限访问</td><td>前端不渲染入口；深链、接口、批量项、导出仍拒绝；不得显示为空数据</td></tr>
+<tr><td>列表读取失败</td><td>展示可重试提示，不当作空结果或 0</td></tr>
+<tr><td>会话过期</td><td>提示重新登录，不静默丢弃未保存修改</td></tr>
+<tr><td>版本冲突（409）</td><td>抽屉顶部展示他人最新改动对比，不静默覆盖</td></tr>
+<tr><td>超时或断网后重试</td><td>先查询本次结果再重试；不重复产生送审、决定、发布流水或分发任务</td></tr>
+<tr><td>送审缺项</td><td>定位到对应字段，保留工作稿</td></tr>
+<tr><td>表述检查命中阻断级</td><td>不可送审，返回命中片段并定位字段；线上版本不受影响</td></tr>
+<tr><td>表述检查服务不可用</td><td>不放行送审；保存草稿不受影响</td></tr>
+<tr><td>素材处理中或失败</td><td>不可送审、不可归池；暂态失败可重试，确定性错误须换文件</td></tr>
+<tr><td>署名或分类、标签已停用</td><td>送审或公开时拒绝并指出失效项</td></tr>
+<tr><td>自审或审核本人署名稿</td><td>拒绝，不留审核记录</td></tr>
+<tr><td>通过并公开任一步失败</td><td>不留下批准记录、发布流水或公众号任务</td></tr>
+<tr><td>公开失败</td><td>保留原公开版</td></tr>
+<tr><td>整篇撤下后的迟到请求</td><td>旧请求、缓存、索引、回执均不得使作品重新公开</td></tr>
+<tr><td>公众号同步失败</td><td>读者读站内正文；不回退到旧版外链；同版重试不重复发文</td></tr>
+<tr><td>挂载目标失效</td><td>只隐藏对应入口，不撤正文</td></tr>
+<tr><td>分类迁移或删除预览过期</td><td>提示「目录或引用已变更，请重新预览」</td></tr>
+<tr><td>合集含视频且开关关闭</td><td>拒绝发布，提示原因</td></tr>
+<tr><td>合集资格被撤销</td><td>拒绝目录、条目、媒体与完成请求；保留历史完成记录</td></tr>
+<tr><td>合集必经项不可用</td><td>提示「暂不可用」，不自动跳过，阻塞后续</td></tr>
+<tr><td>读者打开不可读作品</td><td>仅合集内、草稿、已撤下、渠道不可见或非法 ID 均提示不可用，不下发任何正文、外链或媒体签名</td></tr>
+<tr><td>读者端弱网或翻页失败</td><td>保留已展示内容，可按原条件重试；旧响应丢弃</td></tr>
+<tr><td>授权失效（来源搬运）</td><td>停止新任务与重试；列出受影响公开版本供处置</td></tr>
+</tbody></table></div>
+<h1 id="sec-9">9. 验收要点<a class="anchor" href="#sec-9" aria-label="链接到本节">#</a></h1>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>模块</th><th>验收要点</th></tr></thead><tbody>
+<tr><td>版本可读性</td><td>旧分享依次访问「V1 已发布 → V2 待审 → V2 已发布 → 整篇撤下」，分别得到 V1、V1、V2、不可用</td></tr>
+<tr><td>编审分权</td><td>提交人自审或审核本人署名稿被拒；仅有审核权不能发布；普通「通过」不切换公开版；双权限操作失败时不会半提交</td></tr>
+<tr><td>并发</td><td>两个管理员用旧修订号提交只有第一个生效；两人同时快审同一版本只生效一次；断网重试不重复产生流水</td></tr>
+<tr><td>送审检查</td><td>缺标题、有效正文、就绪封面或主视频处理中时定位字段并保留工作稿；首次送审后读者不可见</td></tr>
+<tr><td>表述检查</td><td>含「包治百病」的文章送审被拒并定位字段，不产生新候选；含提示级词可送审但不能批量通过，详情可见高亮；检查服务停机时草稿可存、送审被阻断</td></tr>
+<tr><td>整篇撤下</td><td>有待审修订时撤下整篇，目录、分享、署名用户普通入口都不可读；迟到的决定、发布、索引或回执不能使作品复活；撤下后旧批准不能直接上线</td></tr>
+<tr><td>分发范围</td><td>改为仅合集内并上线后，旧普通链接、搜索、作者作品列表和公众号入口都不再提供该版</td></tr>
+<tr><td>媒体访问</td><td>已拿到 V1 的封面、播放清单和分片入口后撤下或改为仅合集版，重复请求旧入口（含热缓存与 Range）不返回旧资源</td></tr>
+<tr><td>公众号</td><td>新稿默认勾选可取消；选仅合集内后清除并禁用；只有受理号或预览地址时读站内；V2 同步失败不回退 V1 外链；撤稿后任何入口不返回公众号地址</td></tr>
+<tr><td>素材库</td><td>不建稿可上传备用视频并归池；稿内上传 A、B 只归池 A，另一稿不能用裸编号引用 B；品牌素材不能越权归入平台库；仍被公开版引用的素材归档被拒</td></tr>
+<tr><td>分类</td><td>改名移动后栏目编号不变，读者从新栏目仍可读原稿，历史保留旧路径；父类查询包含可见后代并去重；停用父栏后公开树隐藏整条子树；有子类或稿件的节点不能直接删除</td></tr>
+<tr><td>标签</td><td>输入旧名定位到同一规范词；稿件只选下位词时不自动挂上位词；合并后同一稿件只展示和计数一次，历史版本保留原选择</td></tr>
+<tr><td>合集</td><td>普通保存后读者仍看原资料与目录；发布成功后一次切换；读者完成 A、B 后在两者间插入 D，可回看 A、开始 D，不能跳到 B 或 C；视频能力关闭时含视频目录拒绝发布</td></tr>
+<tr><td>合集观看</td><td>甲、乙打开同一分享只给乙开通：甲取不到第一项；乙未完成第一项时直接请求第三项不成功；乙完成第一项后可在另一设备继续第二项；重复点「读完」不增加完成次数</td></tr>
+<tr><td>作者与认证</td><td>无本人签署不能激活；资料变更被退回后前台仍展示原值；暂停后旧作不下架；核准后主页与作品认证状态一致；普通用户取不到证明、签署记录或手机号</td></tr>
+<tr><td>来源授权</td><td>已绑定无授权不能搬运；重复导入同一作品只得到同一份工作稿；撤权后新任务和重试被拦截</td></tr>
+<tr><td>首页与搜索</td><td>V2 送审期间首页仍展示 V1；快速切换栏目只展示后选结果；搜索服务宕机时仍能浏览分栏；快速搜甲再搜乙只展示乙；空白提交不出作品不记历史</td></tr>
+<tr><td>作者主页</td><td>同一作者有公开图文、草稿和仅合集内视频时，读者只看到图文</td></tr>
+<tr><td>视频流</td><td>游客可播放公开视频；撤稿后重新请求播放资源失败；切到 B 后收到 A 的结束回调，不把 B 标为看完</td></tr>
+</tbody></table></div>
+<h1 id="sec-10">10. 待确认问题<a class="anchor" href="#sec-10" aria-label="链接到本节">#</a></h1>
+<div class="tbl-wrap"><table class=""><thead><tr><th>编号</th><th>问题</th><th>依据与矛盾点</th><th>确认前处理</th><th>建议确认方</th></tr></thead><tbody>
+<tr><td>Q-01</td><td>分类规则是否已定稿：一篇作品能否归入多个分类；父分类能否直接挂稿；何时必填</td><td>S32「内容一期剩余决策」与 S03 写明为一期生产默认基线：单主分类必填加 0–2 个辅助分类，仅启用的末级叶节点可挂稿，草稿可空、送审和发布必填；S39 也要求校验末级主分类。S01 写「本轮建议（不是定案）」，S06、S11–S13、S17 写「三项产品决策未定，不作强制阻断」（C02-T01～T03）</td><td>只检查已选节点有效；不在界面、接口或数据库中写死</td><td>内容负责人、产品</td></tr>
+<tr><td>Q-02</td><td>标签数量门槛是否已定稿</td><td>S32、S04、S39 写明一期基线：草稿 0–10 个，送审与发布 1–5 个；S01 写「本轮建议」；S06、S11–S13、S18 写「仅为建议，不设数量硬门槛」；S28 写「尚未定案」（C03-T01）</td><td>不以数量拒稿，不展示正式上限</td><td>内容负责人、产品</td></tr>
+<tr><td>Q-03</td><td>合集资格管理员范围、视频完播证据格式与判定口径</td><td>S05 正文与 S15 写「需联调确认」「实现待定」；S05 待办表与 S32 给出默认基线（指定会员授予资格；有效进度 ≥ 85%，防倍速跳帧；开关默认关闭）；防倍速跳帧的具体数值未给出（C04-T01～T03）</td><td>视频能力未开通前，合集只放图文和笔记</td><td>内容、客户端技术</td></tr>
+<tr><td>Q-04</td><td>表述检查失败策略与审核台展示是否一致</td><td>S30、S32 D13 规定检查服务不可用时阻断送审；C05-T01 确认前处理写「无词库时不自动阻断」，「词库未上线」与「服务不可用」的边界须明确。S30 要求提示级稿件「置顶标红、禁批量快审」，S14 规定按送审时间倒序且不提供批量决定，口径须统一（C05-T01、X05-T01）</td><td>人工审核照常进行</td><td>内容负责人、法务</td></tr>
+<tr><td>Q-05</td><td>站外公众号文章撤回的责任、时限与流程</td><td>S07 写「不承诺站外即时消失」；S32 D02 写「站内撤下同步失效外发任务，并生成人工站外核销提醒」；提醒对象、处理人、时限未明确（C07-T02）</td><td>站内撤下不承诺站外即时消失</td><td>内容、法务</td></tr>
+<tr><td>Q-06</td><td>公众号账号、同步失败重试上限与告警责任人</td><td>来源未明确（C07-T01）</td><td>无正式地址前读站内；失败不回退旧版外链</td><td>内容、运营、技术</td></tr>
+<tr><td>Q-07</td><td>素材文件格式、大小上限与必需处理模板</td><td>S02、S10 写明不采用原型数值；S29 中存储地域、Bucket、配额、费用均待核实（C01-T01）</td><td>未核准的格式不放行</td><td>内容、技术</td></tr>
+<tr><td>Q-08</td><td>门店团单挂载的权威目录来源</td><td>S28 写明现有门店与经营库没有可作为公开团单权威来源的目录（C05-T03）</td><td>不开放团单挂载类型</td><td>内容、门店运营</td></tr>
+<tr><td>Q-09</td><td>一期可发布内容类型、来源授权与审核岗位编制；后台岗位、动作与主体矩阵</td><td>正式岗位定义缺失；本文 6.1 只按来源动作写明所需权限（C05-T01、M04-T01）</td><td>未列明的范围、字段和动作默认拒绝</td><td>内容负责人、法务、产品、技术</td></tr>
+<tr><td>Q-10</td><td>第三方账号平台白名单、凭证种类与撤回时限；企业认证标识文案与材料清单；创作者条款文本与生效版本</td><td>来源均标注待 D02 确认（C09-T01～T03）</td><td>无授权不搬运；缺证不亮标；不开放本人激活</td><td>内容、法务</td></tr>
+<tr><td>Q-11</td><td>搜索关键词由谁维护、在哪里维护</td><td>S09 规定只有有权配置的管理员可维护，但一期「不新增后台页面」；S18 写明标签页也不维护关键词（C10-T01）</td><td>按受控配置发布，不以原型页冒充生产</td><td>内容、产品</td></tr>
+<tr><td>Q-12</td><td>最近搜索是否允许云同步；服务端查询日志留存</td><td>S26 写「服务端查询日志留存另行确认」（C10-T02）</td><td>仅保存在本机，不上传</td><td>产品、隐私</td></tr>
+<tr><td>Q-13</td><td>P03 笔记目录入口是否保留</td><td>S23 写「一期如保留该入口」</td><td>—</td><td>产品</td></tr>
+<tr><td>Q-14</td><td>P02 清晰度切换、预加载条数、跨会话进度</td><td>S22 写「现有模块未规定，确认前不做承诺」</td><td>不做承诺</td><td>产品、客户端技术</td></tr>
+<tr><td>Q-15</td><td>「阅读渠道」可选值清单</td><td>来源反复提到「正式启用的渠道」，但未列出一期可选渠道；S32 D01 写明顾客 Web 默认不挂载生产路由</td><td>只能选正式启用的渠道</td><td>产品、技术</td></tr>
+<tr><td>Q-16</td><td>品牌库在一期是否启用</td><td>S06 写明作品归属一期为平台运营主体；S02、S10 详细描述了品牌库、品牌授权与跨品牌隔离</td><td>—</td><td>产品、内容</td></tr>
+<tr><td>Q-17</td><td>素材是否包含音频</td><td>S37 把素材定义为「图片、视频、音频等文件」；C01 与素材管理中心只描述图片和视频</td><td>—</td><td>产品、技术</td></tr>
+<tr><td>Q-18</td><td>健康声明 V1 文案与展示页面范围</td><td>声明须经法务签字后上线；X05-T02 默认覆盖 P06 等页面（X05-T01、X05-T02）</td><td>内置基础种子包；上线前由法务核准 V1</td><td>内容负责人、法务</td></tr>
+<tr><td>Q-19</td><td>标签运营是否与话题能力长期分离</td><td>一期不做话题；二期是否合并未定（C03-T02）</td><td>标签不是话题</td><td>内容、产品</td></tr>
+<tr><td>Q-20</td><td>本人投稿（二期）入口、类目许可、撤回／申诉与通知</td><td>来源只给出已定约束，交付细节待评审（C05-T02）</td><td>保持关闭</td><td>产品、内容、合规</td></tr>
+<tr><td>Q-21</td><td>素材失败对象与归档对象的保留期、清理责任人；来源授权凭据种类与归池岗位</td><td>来源未给出（C01-T02、C01-T03）</td><td>不按假定保留期自动清理；无授权证据不归公用池</td><td>内容、隐私、法务、技术</td></tr>
+<tr><td>Q-22</td><td>审核列表「送审日期」筛选的时区</td><td>S14 写「按后台时区」，未指明具体时区</td><td>—</td><td>产品、技术</td></tr>
+<tr><td>Q-23</td><td>CMS 专项性能与容量指标</td><td>平台级基线已有，素材大小、上传并发、合集规模、搜索量等没有数值</td><td>—</td><td>技术</td></tr>
+<tr><td>Q-24</td><td>全部来源页面评审状态均为「未评审」</td><td>本文据未评审文档编写；来源结论变化时本文须同步更新</td><td>—</td><td>产品负责人</td></tr>
+</tbody></table></div>
+<h1 id="sec-11">11. 关联附件表<a class="anchor" href="#sec-11" aria-label="链接到本节">#</a></h1>
+<div class="tbl-wrap"><table class="kv"><thead><tr><th>名称</th><th>链接</th></tr></thead><tbody>
+<tr><td>S01 内容管理系统（系统总览）</td><td><a href="https://xiaoai-docs.vercel.app/modules/system-content.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/system-content.html</a></td></tr>
+<tr><td>S02 C01 素材库</td><td><a href="https://xiaoai-docs.vercel.app/modules/c01-素材库.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c01-素材库.html</a></td></tr>
+<tr><td>S03 C02 分类</td><td><a href="https://xiaoai-docs.vercel.app/modules/c02-分类.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c02-分类.html</a></td></tr>
+<tr><td>S04 C03 标签与知识关系</td><td><a href="https://xiaoai-docs.vercel.app/modules/c03-标签与知识关系.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c03-标签与知识关系.html</a></td></tr>
+<tr><td>S05 C04 合集</td><td><a href="https://xiaoai-docs.vercel.app/modules/c04-合集.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c04-合集.html</a></td></tr>
+<tr><td>S06 C05 内容编审与发布</td><td><a href="https://xiaoai-docs.vercel.app/modules/c05-内容编审与发布.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c05-内容编审与发布.html</a></td></tr>
+<tr><td>S07 C07 图文与公众号</td><td><a href="https://xiaoai-docs.vercel.app/modules/c07-图文与公众号.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c07-图文与公众号.html</a></td></tr>
+<tr><td>S08 C09 作者与认证</td><td><a href="https://xiaoai-docs.vercel.app/modules/c09-作者与认证.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c09-作者与认证.html</a></td></tr>
+<tr><td>S09 C10 搜索</td><td><a href="https://xiaoai-docs.vercel.app/modules/c10-搜索.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/c10-搜索.html</a></td></tr>
+<tr><td>S10 后台 · 素材管理中心</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-media.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-media.html</a></td></tr>
+<tr><td>S11 后台 · 文章管理</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-articles.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-articles.html</a></td></tr>
+<tr><td>S12 后台 · 视频管理</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-videos.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-videos.html</a></td></tr>
+<tr><td>S13 后台 · 图文笔记管理</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-notes.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-notes.html</a></td></tr>
+<tr><td>S14 后台 · 内容审核</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-content-review.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-content-review.html</a></td></tr>
+<tr><td>S15 后台 · 合集管理</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-collections.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-collections.html</a></td></tr>
+<tr><td>S16 后台 · 创作者管理</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-creators.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-creators.html</a></td></tr>
+<tr><td>S17 后台 · 内容分类</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-content-categories.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-content-categories.html</a></td></tr>
+<tr><td>S18 后台 · 内容标签</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-content-tags.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-content-tags.html</a></td></tr>
+<tr><td>S19 个人创作者激活（跨端规则）</td><td><a href="https://xiaoai-docs.vercel.app/delivery/creator-activation.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/creator-activation.html</a></td></tr>
+<tr><td>S20 小程序页面 · 内容与发现</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-content.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-content.html</a></td></tr>
+<tr><td>S21 P01 首页</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-p01-首页.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-p01-首页.html</a></td></tr>
+<tr><td>S22 P02 视频</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-p02-视频.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-p02-视频.html</a></td></tr>
+<tr><td>S23 P03 笔记目录（原社区入口）</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-p03-社区.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-p03-社区.html</a></td></tr>
+<tr><td>S24 P06 内容详情</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-p06-内容详情.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-p06-内容详情.html</a></td></tr>
+<tr><td>S25 P10 作者主页</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-p10-作者主页.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-p10-作者主页.html</a></td></tr>
+<tr><td>S26 P12 搜索</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-p12-搜索.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-p12-搜索.html</a></td></tr>
+<tr><td>S27 P22 合集观看</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini-p22-合集观看.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini-p22-合集观看.html</a></td></tr>
+<tr><td>S28 内容数据库（媒体、内容版本与访问）</td><td><a href="https://xiaoai-docs.vercel.app/database/content.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/database/content.html</a></td></tr>
+<tr><td>S29 阿里云 OSS 媒体对接</td><td><a href="https://xiaoai-docs.vercel.app/technology/oss-media.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/technology/oss-media.html</a></td></tr>
+<tr><td>S30 X05 内容安全与风控</td><td><a href="https://xiaoai-docs.vercel.app/modules/x05-内容安全与风控.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/x05-内容安全与风控.html</a></td></tr>
+<tr><td>S31 后台 · 内容安全与风控</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-moderation.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-moderation.html</a></td></tr>
+<tr><td>S32 版本范围与待决事项（D01–D13、内容一期剩余决策）</td><td><a href="https://xiaoai-docs.vercel.app/delivery/decisions.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/decisions.html</a></td></tr>
+<tr><td>S33 小程序前端交付清单</td><td><a href="https://xiaoai-docs.vercel.app/delivery/mini.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/mini.html</a></td></tr>
+<tr><td>S34 系统管理后台（项目总览与共同组件）</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin.html</a></td></tr>
+<tr><td>S35 M04 员工权限与终端</td><td><a href="https://xiaoai-docs.vercel.app/modules/m04-员工权限与终端.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/m04-员工权限与终端.html</a></td></tr>
+<tr><td>S36 非功能需求与安全基线</td><td><a href="https://xiaoai-docs.vercel.app/technology/nfr.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/technology/nfr.html</a></td></tr>
+<tr><td>S37 术语表</td><td><a href="https://xiaoai-docs.vercel.app/product/glossary.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/product/glossary.html</a></td></tr>
+<tr><td>S38 社区话题管理（原型保留）</td><td><a href="https://xiaoai-docs.vercel.app/delivery/web-admin-topics.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/web-admin-topics.html</a></td></tr>
+<tr><td>S39 工作包与验收</td><td><a href="https://xiaoai-docs.vercel.app/delivery/acceptance.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/acceptance.html</a></td></tr>
+<tr><td>S40 产品总纲</td><td><a href="https://xiaoai-docs.vercel.app/product/overview.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/product/overview.html</a></td></tr>
+<tr><td>合规与风险</td><td><a href="https://xiaoai-docs.vercel.app/product/compliance.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/product/compliance.html</a></td></tr>
+<tr><td>研发执行规格</td><td><a href="https://xiaoai-docs.vercel.app/delivery/implementation.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/delivery/implementation.html</a></td></tr>
+<tr><td>X03 首页编排与运营位</td><td><a href="https://xiaoai-docs.vercel.app/modules/x03-首页编排与运营位.html" target="_blank" rel="noopener">https://xiaoai-docs.vercel.app/modules/x03-首页编排与运营位.html</a></td></tr>
+</tbody></table></div>
+</article></main>
+<button id="toTop" aria-label="回到顶部">↑</button>
+<script>(function(){
+var toc=document.getElementById('toc'),body=document.body;
+// mark parents
+toc.querySelectorAll('li').forEach(function(li){ if(li.querySelector(':scope>ul')) li.classList.add('has-kids');
+  if(li.dataset.lvl==='2' && li.classList.contains('has-kids')) li.classList.add('collapsed');});
+toc.addEventListener('click',function(e){
+  if(e.target.classList.contains('tg')){var li=e.target.closest('li'); if(li.classList.contains('has-kids')) li.classList.toggle('collapsed'); return;}
+  if(e.target.tagName==='A' && window.innerWidth<=900) body.classList.remove('drawer');
+});
+document.getElementById('expandAll').onclick=function(){toc.querySelectorAll('li.has-kids').forEach(function(l){l.classList.remove('collapsed')})};
+document.getElementById('collapseAll').onclick=function(){toc.querySelectorAll('li.has-kids').forEach(function(l){l.classList.add('collapsed')})};
+document.getElementById('menuBtn').onclick=function(){body.classList.toggle('drawer')};
+document.getElementById('overlay').onclick=function(){body.classList.remove('drawer')};
+// scrollspy
+var links={},heads=[];
+toc.querySelectorAll('a').forEach(function(a){var id=a.getAttribute('href').slice(1);links[id]=a;var h=document.getElementById(id);if(h)heads.push(h);});
+var cur=null;
+function spy(){
+  var act=null;
+  for(var i=0;i<heads.length;i++){ if(heads[i].getBoundingClientRect().top<=90) act=heads[i]; else break; }
+  if(act!==cur){ if(cur&&links[cur.id]) links[cur.id].classList.remove('active'); cur=act;
+    if(cur&&links[cur.id]){var a=links[cur.id];a.classList.add('active');
+      var p=a.closest('li'); while(p){ p=p.parentElement.closest('li'); if(p) p.classList.remove('collapsed'); }
+      var r=a.getBoundingClientRect(),tr=toc.getBoundingClientRect();
+      if(r.top<tr.top+20||r.bottom>tr.bottom-20) toc.scrollTop+=r.top-tr.top-tr.height/3;}}
+  document.getElementById('toTop').classList.toggle('show',window.scrollY>600);
+}
+var ticking=false;window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){spy();ticking=false;});}});
+spy();
+document.getElementById('toTop').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
+// search
+var q=document.getElementById('q'),info=document.getElementById('qinfo'),content=document.getElementById('content'),timer,hits=[],hi=-1;
+function clearMarks(){content.querySelectorAll('mark.hit').forEach(function(m){var t=document.createTextNode(m.textContent);m.parentNode.replaceChild(t,m);});content.normalize();hits=[];hi=-1;}
+function markText(term){
+  var w=document.createTreeWalker(content,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT; var p=n.parentNode; if(p.closest('.anchor')||p.tagName==='SCRIPT') return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.toLowerCase().indexOf(term)>=0?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  var nodes=[];while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(function(n){var s=n.nodeValue,low=s.toLowerCase(),idx=0,pos,frag=document.createDocumentFragment();
+    while((pos=low.indexOf(term,idx))>=0){frag.appendChild(document.createTextNode(s.slice(idx,pos)));var m=document.createElement('mark');m.className='hit';m.textContent=s.slice(pos,pos+term.length);frag.appendChild(m);hits.push(m);idx=pos+term.length;}
+    frag.appendChild(document.createTextNode(s.slice(idx)));n.parentNode.replaceChild(frag,n);});
+}
+function sectionOf(el){var hs=content.querySelectorAll('h1[id],h2[id],h3[id],h4[id]'),last=null;for(var i=0;i<hs.length;i++){if(hs[i].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING||hs[i].contains(el)) last=hs[i]; else break;}return last;}
+function run(){
+  clearMarks(); var term=q.value.trim().toLowerCase(); var lis=toc.querySelectorAll('li');
+  if(!term){lis.forEach(function(l){l.classList.remove('hidden')});info.textContent='';return;}
+  markText(term);
+  var secIds={};hits.forEach(function(m){var h=sectionOf(m);if(h) secIds[h.id]=1;});
+  lis.forEach(function(l){l.classList.add('hidden')});
+  lis.forEach(function(l){var a=l.querySelector(':scope>.ti>a');var id=a.getAttribute('href').slice(1);
+    if(secIds[id]||a.textContent.toLowerCase().indexOf(term)>=0){var p=l;while(p){p.classList.remove('hidden');p.classList.remove('collapsed');p=p.parentElement.closest('li');}}});
+  info.textContent=hits.length?('正文命中 '+hits.length+' 处 · 回车跳到下一处'):'无匹配';
+}
+q.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(run,200);});
+q.addEventListener('keydown',function(e){if(e.key==='Enter'&&hits.length){e.preventDefault();if(hi>=0)hits[hi].classList.remove('cur');hi=(hi+(e.shiftKey?-1:1)+hits.length)%hits.length;hits[hi].classList.add('cur');hits[hi].scrollIntoView({block:'center'});info.textContent='第 '+(hi+1)+' / '+hits.length+' 处 · 回车下一处，Shift+回车上一处';}
+  if(e.key==='Escape'){q.value='';run();}});
+})();
+</script>
+</body></html>
