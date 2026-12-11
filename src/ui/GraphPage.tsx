@@ -71,7 +71,7 @@ function useGraph() {
 
 function GraphHome() {
   const { session, allowed } = useAuth();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const data = useGraph();
   const [q, setQ] = useState("");
   const [typeId, setTypeId] = useState("");
@@ -205,7 +205,7 @@ function GraphHome() {
                         }}>批准</a>
                         <a onClick={() => {
                           let reason = "";
-                          Modal.confirm({
+                          modal.confirm({
                             title: `驳回「${row.name}」`,
                             content: <Input.TextArea placeholder="驳回原因" onChange={(e) => { reason = e.target.value; }} />,
                             onOk: async () => {
@@ -302,7 +302,7 @@ function NodeModal({ open, initial, nodeTypes, columns, proposal, onClose }: { o
 function NodeDetail({ id }: { id: string }) {
   const navigate = useNavigate();
   const { session, allowed } = useAuth();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const data = useGraph();
   const [editing, setEditing] = useState(false);
   const [mergeOpen, setMergeOpen] = useState(false);
@@ -361,7 +361,7 @@ function NodeDetail({ id }: { id: string }) {
               }}>批准</Button>
               <Button onClick={() => {
                 let reason = "";
-                Modal.confirm({
+                modal.confirm({
                   title: "驳回节点",
                   content: <Input.TextArea placeholder="原因" onChange={(e) => { reason = e.target.value; }} />,
                   onOk: async () => {
