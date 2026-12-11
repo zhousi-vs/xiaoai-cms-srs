@@ -1,4 +1,5 @@
 import { putOne } from "./db";
+import { demoGraph } from "./graphSeed";
 import { coverSvg, nowIso } from "./text";
 import type {
   Application,
@@ -11,8 +12,6 @@ import type {
   SensitiveWord,
   Snapshot,
   SourceAccount,
-  Tag,
-  TagRelation,
   Work,
 } from "./types";
 
@@ -29,7 +28,8 @@ function snap(partial: Partial<Snapshot> & Pick<Snapshot, "title">): Snapshot {
     distribution: partial.distribution || "公开目录",
     channels: partial.channels || ["小程序"],
     categoryId: partial.categoryId || "",
-    tagIds: partial.tagIds || [],
+    tagIds: partial.tagIds || partial.nodeIds || [],
+    nodeIds: partial.nodeIds || partial.tagIds || [],
     mounts: partial.mounts || [],
     syncWechat: partial.syncWechat || false,
   };
@@ -57,33 +57,15 @@ export async function seedAll(): Promise<void> {
   materials.find((m) => m.id === "m-video-2")!.poolStatus = "未入池";
 
   const categories: Category[] = [
-    cat("c-intro", "艾灸入门", "", 0),
-    cat("c-method", "手法", "c-intro", 0),
-    cat("c-tool", "器具", "c-intro", 1),
-    cat("c-season", "时令养生", "", 1),
-    cat("c-dog", "三伏", "c-season", 0),
-    cat("c-spring", "春季", "c-season", 1),
-    cat("c-body", "部位护理", "", 2),
-    cat("c-neck", "肩颈", "c-body", 0),
-    cat("c-sleep", "睡眠", "c-body", 1, "停用"),
-  ];
-
-  const tags: Tag[] = [
-    tag("t-moxa", "艾灸", [], 0),
-    tag("t-stick", "艾条", ["艾条选购"], 1),
-    tag("t-dog", "三伏灸", ["伏灸"], 2),
-    tag("t-zu", "足三里", [], 3),
-    tag("t-neck", "肩颈", ["颈椎"], 4),
-    tag("t-sleep", "睡眠", [], 5),
-    tag("t-wool", "艾绒", ["陈艾绒"], 6),
-    tag("t-yang", "养阳", [], 7),
-    tag("t-goods", "艾灸用品", [], 8),
-  ];
-
-  const relations: TagRelation[] = [
-    { id: "rel-1", fromId: "t-stick", type: "上位词", toId: "t-goods" },
-    { id: "rel-2", fromId: "t-dog", type: "相关", toId: "t-yang" },
-    { id: "rel-3", fromId: "t-neck", type: "适用于", toId: "t-moxa" },
+    cat("c-intro", "认识艾灸", "", 0),
+    cat("c-method", "手法课堂", "", 1),
+    cat("c-tool", "器具选购", "", 2),
+    cat("c-season", "时令养生", "", 3),
+    cat("c-body", "部位护理", "", 4),
+    cat("c-home", "居家场景", "", 5),
+    cat("c-food", "食养茶饮", "", 6),
+    cat("c-shop", "门店课程", "", 7),
+    cat("c-brand", "品牌合作", "", 8, "停用"),
   ];
 
   const authors: Author[] = [
@@ -129,10 +111,10 @@ export async function seedAll(): Promise<void> {
       snap({
         title: "三伏灸：夏季养阳可以怎么安排",
         summary: "三伏时节如何温和地安排艾灸，只谈日常养护。",
-        body: body(["三伏不是越热越要加大剂量。先看当天的作息、出汗和睡眠，再决定灸量和时长。", "本文只提供养生参考，不替代诊疗。"]),
+        body: body(["三伏不是越热越要加大剂量。伏灸当天先看作息、出汗和睡眠，再决定灸量和时长。", "养阳只谈日常安排。本文只提供养生参考，不替代诊疗。"]),
         coverId: "m-cover-summer",
-        categoryId: "c-dog",
-        tagIds: ["t-dog", "t-yang"],
+        categoryId: "c-season",
+        nodeIds: ["n-dog", "n-yang", "n-dose"],
         syncWechat: true,
         mounts: [{ id: "mt-1", type: "合集", target: "居家艾灸七日课" }],
       }),
@@ -144,10 +126,10 @@ export async function seedAll(): Promise<void> {
   const draftWool = snap({
     title: "艾绒怎么分辨陈年与当年",
     summary: "从颜色、柔韧和气味认识艾绒，不评价疗效。",
-    body: body(["陈年艾绒颜色更深，当年艾绒纤维更挺。选购时看干燥和洁净即可。"]),
+    body: body(["陈艾绒颜色更深，当年艾绒纤维更挺。艾条选购时看干燥和洁净即可。"]),
     coverId: "m-cover-wool",
     categoryId: "c-tool",
-    tagIds: ["t-wool", "t-stick"],
+    nodeIds: ["n-wool", "n-stick", "n-aged"],
   });
   works.push(
     article("w-a2", "XA24082", "a-chen", draftWool, {
@@ -167,10 +149,10 @@ export async function seedAll(): Promise<void> {
       snap({
         title: "办公室肩颈的五分钟悬灸",
         summary: "久坐间隙的悬灸节奏，强调距离和通风。",
-        body: body(["保持艾条与皮肤的距离，感觉温热就够，不必追求发烫。"]),
+        body: body(["办公室里做肩颈放松，保持艾条与皮肤的距离。感觉温热就够，不必追求发烫。悬灸时注意通风。"]),
         coverId: "m-cover-neck",
-        categoryId: "c-neck",
-        tagIds: ["t-neck"],
+        categoryId: "c-body",
+        nodeIds: ["n-neck-relax", "n-xuan", "n-neck"],
       }),
       {}
     )
@@ -179,10 +161,10 @@ export async function seedAll(): Promise<void> {
   const sleep = snap({
     title: "睡前照护足三里",
     summary: "睡前的短时照护，不做疗效承诺。",
-    body: body(["睡前半小时，环境安静即可。若感到不适就停止。"]),
+    body: body(["睡前半小时，环境安静即可。足三里只作位置参考。若感到不适就停止。"]),
     coverId: "m-cover-sleep",
-    categoryId: "c-neck",
-    tagIds: ["t-zu", "t-sleep"],
+    categoryId: "c-body",
+    nodeIds: ["n-zu", "n-sleep-care", "n-zu-care"],
   });
   works.push(
     article("w-a4", "XA24084", "a-inst", sleep, {
@@ -200,10 +182,10 @@ export async function seedAll(): Promise<void> {
   const spring = snap({
     title: "春季艾叶泡脚怎么安排时长",
     summary: "水温、时长和谁不适合久泡。",
-    body: body(["水温以温热舒适为准。泡脚只是日常习惯，不是治疗手段。"]),
+    body: body(["春季用艾叶泡脚，水温以温热舒适为准。这只是日常习惯，不是治疗手段。"]),
     coverId: "m-cover-spring",
-    categoryId: "c-spring",
-    tagIds: ["t-moxa"],
+    categoryId: "c-season",
+    nodeIds: ["n-spring", "n-leaf", "n-moxa", "n-season-c"],
     syncWechat: true,
   });
   works.push(
@@ -224,7 +206,7 @@ export async function seedAll(): Promise<void> {
     body: body(["这一课只随合集顺序开放，不出现在普通目录。"]),
     coverId: "m-cover-class",
     categoryId: "c-method",
-    tagIds: ["t-neck"],
+    nodeIds: ["n-xuan", "n-neck"],
     distribution: "仅合集内",
   });
   works.push(
@@ -244,30 +226,30 @@ export async function seedAll(): Promise<void> {
   });
   const n1 = snap({
     title: "我的居家艾灸角",
-    body: body(["靠窗、通风、地面耐热，这是一组布置参考。"]),
+    body: body(["靠窗、通风、地面耐热，这是一组居家艾灸角的布置参考。"]),
     coverId: "m-note-1",
     galleryIds: ["m-note-1", "m-note-2"],
-    categoryId: "c-tool",
-    tagIds: ["t-moxa"],
+    categoryId: "c-home",
+    nodeIds: ["n-corner", "n-vent", "n-moxa"],
   });
   works.push(note("w-n1", "XA25001", n1, { reviewStatus: "已通过", publishStatus: "已公开", published: n1, publishedAt: "2026-08-02T03:12:00.000Z", submitterName: "周编辑", submitterId: "user-seed" }));
   const n2 = snap({
     title: "艾灰这样收",
-    body: body(["用金属小碟接灰，冷却后再倒掉。"]),
+    body: body(["用金属小碟接住艾条的灰，冷却后再倒掉。"]),
     coverId: "m-note-2",
     galleryIds: ["m-note-2", "m-note-1"],
     categoryId: "c-method",
-    tagIds: ["t-stick"],
+    nodeIds: ["n-ash", "n-stick"],
   });
   works.push(note("w-n2", "XA25002", n2, { reviewStatus: "已通过", publishStatus: "已公开", published: n2, publishedAt: "2026-08-16T07:40:00.000Z", submitterName: "周编辑", submitterId: "user-seed", authorId: "a-lin" }));
   works[works.length - 1].authorId = "a-lin";
   const n3 = snap({
     title: "出差便携艾盒",
-    body: body(["只带已经熟悉的短艾条，酒店注意通风。"]),
+    body: body(["出差只带已经熟悉的短艾条和便携艾盒，酒店房间注意通风。"]),
     coverId: "m-note-3",
     galleryIds: ["m-note-3"],
     categoryId: "c-tool",
-    tagIds: ["t-moxa"],
+    nodeIds: ["n-portable", "n-travel", "n-hotel"],
   });
   works.push(note("w-n3", "XA25003", n3, { reviewStatus: "待审", candidate: n3, submitterId: "user-seed", submitterName: "周编辑", submittedAt: "2026-11-20T02:00:00.000Z" }));
 
@@ -283,7 +265,7 @@ export async function seedAll(): Promise<void> {
     duration: "06:32",
     videoStatus: "就绪",
     categoryId: "c-method",
-    tagIds: ["t-moxa"],
+    nodeIds: ["n-xuan", "n-moxa", "n-warm"],
   });
   works.push(video("w-v1", "XA26001", v1, { reviewStatus: "已通过", publishStatus: "已公开", published: v1, publishedAt: "2026-06-20T11:05:00.000Z", submitterName: "周编辑", submitterId: "user-seed" }));
   works.push(
@@ -297,8 +279,9 @@ export async function seedAll(): Promise<void> {
         videoId: "m-video-2",
         duration: "",
         videoStatus: "处理中",
+        body: body(["隔姜灸要等生姜片和视频都处理完才能送审。"]),
         categoryId: "c-method",
-        tagIds: ["t-moxa"],
+        nodeIds: ["n-ginger-moxa", "n-ginger"],
       }),
       { authorId: "a-lin" }
     )
@@ -312,7 +295,7 @@ export async function seedAll(): Promise<void> {
     duration: "03:18",
     videoStatus: "就绪",
     categoryId: "c-method",
-    tagIds: ["t-moxa"],
+    nodeIds: ["n-moxa", "n-warm", "n-care"],
   });
   works.push(video("w-v3", "XA26003", v3, { reviewStatus: "待审", candidate: v3, authorId: "a-bei", submitterId: "user-seed", submitterName: "周编辑", submittedAt: "2026-11-21T06:00:00.000Z" }));
   works[works.length - 1].authorId = "a-bei";
@@ -385,10 +368,13 @@ export async function seedAll(): Promise<void> {
   }));
 
   const puts: Promise<void>[] = [];
+  const graph = demoGraph();
   materials.forEach((item) => puts.push(putOne("materials", item)));
   categories.forEach((item) => puts.push(putOne("categories", item)));
-  tags.forEach((item) => puts.push(putOne("tags", item)));
-  relations.forEach((item) => puts.push(putOne("relations", item)));
+  graph.nodeTypes.forEach((item) => puts.push(putOne("nodeTypes", item)));
+  graph.relTypes.forEach((item) => puts.push(putOne("relTypes", item)));
+  graph.nodes.forEach((item) => puts.push(putOne("nodes", item)));
+  graph.edges.forEach((item) => puts.push(putOne("edges", item)));
   authors.forEach((item) => puts.push(putOne("authors", item)));
   works.forEach((item) => puts.push(putOne("works", item)));
   puts.push(putOne("collections", collection), putOne("collections", collectionDraft));
@@ -398,7 +384,10 @@ export async function seedAll(): Promise<void> {
   words.forEach((item) => puts.push(putOne("words", item)));
   keywords.forEach((item) => puts.push(putOne("keywords", item)));
   puts.push(putOne("audits", { id: "audit-seed", at: t, actor: "系统", action: "初始化", target: "演示数据", detail: "写入首批示例内容" }));
+  puts.push(putOne("audits", { id: "audit-graph", at: t, actor: "系统", action: "初始化知识图谱", target: "演示图谱", detail: `${graph.nodes.length} 个节点，${graph.edges.length} 条关系` }));
   puts.push(putOne("meta", { id: "seeded", value: true }));
+  puts.push(putOne("meta", { id: "graph-v1", value: true }));
+  puts.push(putOne("meta", { id: "graph-v2", value: true }));
   await Promise.all(puts);
 }
 
@@ -425,10 +414,6 @@ function mat(id: string, title: string, type: Material["type"], folder: string, 
 
 function cat(id: string, name: string, parentId: string, order: number, status: Category["status"] = "启用"): Category {
   return { id, name, parentId, order, status };
-}
-
-function tag(id: string, name: string, aliases: string[], order: number): Tag {
-  return { id, name, aliases, order, status: "启用", mergedInto: "" };
 }
 
 function author(

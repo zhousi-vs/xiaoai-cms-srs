@@ -10,6 +10,11 @@ export type Perm =
   | "content.withdraw"
   | "material.manage"
   | "taxonomy.manage"
+  | "graph.view"
+  | "graph.propose"
+  | "graph.approve"
+  | "graph.schema"
+  | "graph.manage"
   | "collection.edit"
   | "collection.publish"
   | "author.view"
@@ -49,6 +54,7 @@ export interface Snapshot {
   channels: string[];
   categoryId: string;
   tagIds: string[];
+  nodeIds: string[];
   mounts: Mount[];
   syncWechat: boolean;
 }
@@ -118,6 +124,48 @@ export interface TagRelation {
   id: string;
   fromId: string;
   type: "上位词" | "相关" | "适用于" | "部位";
+  toId: string;
+}
+
+export type NodeStatus = "启用" | "停用" | "待审" | "已驳回" | "已合并" | "已归档";
+
+export interface NodeTypeDef {
+  id: string;
+  name: string;
+  builtin: boolean;
+  order: number;
+  status: "启用" | "停用";
+}
+
+export interface RelTypeDef {
+  id: string;
+  name: string;
+  directed: boolean;
+  builtin: boolean;
+  order: number;
+  status: "启用" | "停用";
+}
+
+export interface GraphNode {
+  id: string;
+  name: string;
+  typeId: string;
+  aliases: string[];
+  description: string;
+  order: number;
+  status: NodeStatus;
+  mergedInto: string;
+  categoryId: string;
+  proposedBy: string;
+  rejectReason: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GraphEdge {
+  id: string;
+  fromId: string;
+  typeId: string;
   toId: string;
 }
 
@@ -243,12 +291,14 @@ const ROLE_PERMS: Record<Role, Perm[] | "*"> = {
     "content.submit",
     "material.manage",
     "taxonomy.manage",
+    "graph.view",
+    "graph.propose",
     "collection.edit",
     "author.view",
     "author.manage",
   ],
-  reviewer: ["content.view", "review.view", "review.decide", "author.view", "author.review", "audit.view"],
-  publisher: ["content.view", "content.publish", "content.withdraw", "collection.publish", "author.view"],
+  reviewer: ["content.view", "review.view", "review.decide", "author.view", "author.review", "audit.view", "graph.view", "graph.approve"],
+  publisher: ["content.view", "content.publish", "content.withdraw", "collection.publish", "author.view", "graph.view"],
 };
 
 export function can(role: Role, perm: Perm): boolean {
